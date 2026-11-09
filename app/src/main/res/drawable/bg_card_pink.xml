@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ thai kỳ: hồng phấn chuyển nhạt theo đường chéo (Figma UX 03) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#FBD3DD" android:endColor="#FDEAEE" />
+    <corners android:radius="26dp" />
+</shape>
