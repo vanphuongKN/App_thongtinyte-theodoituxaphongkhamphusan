@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon từ Figma (chat.svg). Màu đặt bằng app:tint / android:tint khi dùng. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18">
+    <path
+        android:pathData="M5.925 15C7.35643 15.7343 9.00306 15.9332 10.5682 15.5608C12.1333 15.1885 13.5139 14.2694 14.4613 12.9691C15.4087 11.6689 15.8606 10.073 15.7354 8.46912C15.6103 6.86521 14.9164 5.35873 13.7789 4.22114C12.6413 3.08356 11.1348 2.38969 9.53088 2.26456C7.92697 2.13944 6.3311 2.59129 5.03086 3.53869C3.73063 4.48609 2.81152 5.86673 2.43917 7.43183C2.06682 8.99694 2.26571 10.6436 3 12.075L1.5 16.5L5.925 15Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
