@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon từ Figma (pill.svg). Màu đặt bằng app:tint / android:tint khi dùng. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <path
+        android:pathData="M11.375 22.2083L22.2083 11.375C22.7145 10.8789 23.1174 10.2874 23.3936 9.63465C23.6698 8.9819 23.8138 8.28088 23.8174 7.57212C23.821 6.86335 23.684 6.16091 23.4144 5.50541C23.1449 4.84991 22.748 4.25435 22.2468 3.75317C21.7457 3.25199 21.1501 2.85514 20.4946 2.58556C19.8391 2.31598 19.1366 2.17902 18.4279 2.1826C17.7191 2.18618 17.0181 2.33023 16.3654 2.60642C15.7126 2.8826 15.1211 3.28545 14.625 3.79167L3.79167 14.625C3.28545 15.1211 2.8826 15.7126 2.60642 16.3654C2.33023 17.0181 2.18618 17.7191 2.1826 18.4279C2.17902 19.1366 2.31598 19.8391 2.58556 20.4946C2.85514 21.1501 3.25199 21.7457 3.75317 22.2468C4.25435 22.748 4.84991 23.1449 5.50541 23.4144C6.16091 23.684 6.86335 23.821 7.57212 23.8174C8.28088 23.8138 8.9819 23.6698 9.63465 23.3936C10.2874 23.1174 10.8789 22.7145 11.375 22.2083Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.20833 9.20833L16.7917 16.7917"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
