@@ -1,9 +1,165 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.APP_thongtinyte" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Base.Theme.APP_thongtinyte" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/teal_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/teal_tint</item>
+        <item name="colorOnSecondaryContainer">@color/teal_primary</item>
+        <item name="colorOutline">@color/stroke_soft</item>
+        <item name="colorPrimaryContainer">@color/teal_tint</item>
+        <item name="colorOnPrimaryContainer">@color/teal_primary</item>
+        <item name="android:colorBackground">@color/screen_bg</item>
+        <item name="android:windowBackground">@drawable/bg_screen</item>
+        <item name="android:fontFamily">@font/be_vietnam</item>
+        <item name="fontFamily">@font/be_vietnam</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="android:statusBarColor">@color/screen_bg_top</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- tắt lớp phủ màu theo độ cao: thẻ trắng trong bảng trượt vẫn trắng -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AnTam.AlertDialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AnTam.BottomSheetDialog</item>
+    </style>
+
+    <!-- Hộp thoại hệ thống: nền trắng, tiêu đề đậm, nút xanh ngọc -->
+    <style name="ThemeOverlay.AnTam.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/AnTam.DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/AnTam.DialogBody</item>
+    </style>
+    <style name="AnTam.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AnTam.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Bảng trượt từ dưới lên: nền trắng kem, bo góc trên -->
+    <style name="ThemeOverlay.AnTam.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.AnTam.BottomSheet</item>
+    </style>
+    <style name="Widget.AnTam.BottomSheet" parent="Widget.Material3.BottomSheet">
+        <item name="backgroundTint">@color/screen_bg</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Sheet</item>
+    </style>
+    <style name="Shape.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
     </style>
 
     <style name="Theme.APP_thongtinyte" parent="Base.Theme.APP_thongtinyte" />
+
+    <!-- Chữ -->
+    <style name="Text.Title" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.Subtitle" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+    <style name="Text.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="Text.Label" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textColor">@color/teal_primary</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <!-- Thẻ / hàng danh sách -->
+    <style name="Card.Row" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/stroke_soft</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Ô nhập liệu bo tròn nền trắng (Field trong Figma) -->
+    <style name="Field.Outlined" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="boxStrokeColor">@color/teal_primary</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_card</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_card</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_card</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_card</item>
+    </style>
+
+    <!-- Ô chọn từ danh sách (dropdown) -->
+    <style name="Field.Outlined.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="boxStrokeColor">@color/teal_primary</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_card</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_card</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_card</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_card</item>
+    </style>
+
+    <style name="Shape.Art" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="Shape.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Shape.Photo" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+
+    <style name="Shape.Hero" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <!-- Thẻ nền teal nhạt (hero nhẹ, hộp thông tin) và thẻ nền teal đậm -->
+    <style name="Card.Tint" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/teal_tint</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Text.OnDark" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!-- Nút chính -->
+    <style name="Button.Primary" parent="Widget.Material3.Button">
+        <item name="iconTint">@color/white</item>
+        <item name="backgroundTint">@color/teal_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+    </style>
+    <!-- Nút viền hồng, nền trắng (Dời lịch, Hủy lịch...) -->
+    <style name="Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/teal_primary</item>
+        <item name="iconTint">@color/teal_primary</item>
+        <item name="strokeColor">@color/stroke_soft</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+    </style>
+    <!-- Nút trắng chữ hồng, đặt trên nền hồng đậm -->
+    <style name="Button.OnDark" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/teal_primary</item>
+        <item name="iconTint">@color/teal_primary</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+    </style>
+    <style name="Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="backgroundTint">@color/teal_tint</item>
+        <item name="android:textColor">@color/teal_primary</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+    </style>
 </resources>
