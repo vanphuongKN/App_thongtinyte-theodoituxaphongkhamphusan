@@ -2,4 +2,26 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Bảng màu "Materna" theo Figma (UX 03): hồng đất / mận, nền hồng phấn, thẻ trắng -->
+    <color name="teal_primary">#A63D5C</color>      <!-- màu chủ đạo (tên cũ giữ nguyên để các màn tự đổi theo) -->
+    <color name="teal_hero_start">#B84763</color>
+    <color name="teal_hero_end">#9C3453</color>
+    <color name="teal_tint">#FCE6EC</color>         <!-- nền hồng nhạt của chip / nút nhạt / ô icon -->
+    <color name="screen_bg">#FFF1F4</color>
+    <color name="screen_bg_top">#FFE4EA</color>
+    <color name="screen_bg_bottom">#FFF8F6</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#3B2030</color>
+    <color name="text_secondary">#7A5F69</color>
+    <color name="stroke_soft">#F3D9E0</color>
+    <color name="warn_bg">#FFF0D4</color>
+    <color name="warn_icon">#B07A1F</color>
+    <color name="danger">#C0392B</color>
+    <color name="danger_bg">#FDECEA</color>
+    <color name="pink">#F0A9BC</color>              <!-- cột "Hoàn" trong biểu đồ -->
+    <color name="warn_text">#8A5200</color>
+    <color name="mint_bg">#DDF3E9</color>           <!-- nền chip / ô icon trạng thái tốt -->
+    <color name="mint_text">#17694B</color>
+    <color name="pink_soft">#F8E9ED</color>
 </resources>
