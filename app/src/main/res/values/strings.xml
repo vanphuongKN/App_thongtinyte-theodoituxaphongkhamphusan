@@ -1,3 +1,121 @@
 <resources>
-    <string name="app_name">APP_thongtinyte</string>
+    <string name="app_name">AN TÂM</string>
+
+    <!-- Chung -->
+    <string name="back">Quay lại</string>
+    <string name="back_with_arrow">‹ Quay lại</string>
+    <string name="state_error_title">Có lỗi xảy ra</string>
+    <string name="state_offline_title">Mất kết nối</string>
+    <string name="logout">Đăng xuất</string>
+    <string name="retry">Thử lại</string>
+    <string name="under_development">Màn này đang được phát triển</string>
+    <string name="footer_app">Ứng dụng phòng khám phụ sản · AN TÂM</string>
+    <string name="placeholder_note">Chức năng sẽ được làm theo kế hoạch.</string>
+
+    <!-- Thanh tab từng vai trò (theo Figma) -->
+    <string name="tab_overview">Tổng quan</string>
+    <string name="tab_manage">Vận hành</string>
+    <string name="tab_staff">Nhân sự</string>
+    <string name="tab_sched">Lịch khám</string>
+    <string name="tab_refund">Hoàn phí</string>
+    <string name="tab_settings">Hệ thống</string>
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_appointments">Lịch khám</string>
+    <string name="tab_pregnancy">Thai kỳ</string>
+    <string name="tab_profile">Cá nhân</string>
+    <string name="tab_reception">Tiếp nhận</string>
+    <string name="tab_queue">Hàng đợi</string>
+    <string name="tab_requests">Yêu cầu</string>
+    <string name="tab_exam">Khám bệnh</string>
+    <string name="tab_schedule">Lịch làm</string>
+    <string name="tab_followup">Theo dõi</string>
+
+    <!-- Đăng nhập (BN01, LT01, BS01, QTV01) -->
+    <string name="hint_password">Mật khẩu</string>
+    <string name="action_login">Đăng nhập</string>
+    <string name="action_login_loading">Đang đăng nhập…</string>
+    <string name="action_register">Tạo tài khoản</string>
+    <string name="action_forgot">Quên mật khẩu</string>
+    <string name="login_error_identifier">Nhập tài khoản hợp lệ</string>
+    <string name="login_error_password">Nhập mật khẩu</string>
+    <string name="login_error_credentials">Tài khoản hoặc mật khẩu không đúng</string>
+    <string name="login_error_locked">Tài khoản đã bị khóa. Liên hệ người quản lý</string>
+    <string name="login_error_role">Tài khoản này không dùng được ở màn đăng nhập này</string>
+    <string name="forgot_title">Quên mật khẩu</string>
+    <string name="forgot_staff_body">Vui lòng liên hệ quản trị viên phòng khám để được cấp lại mật khẩu.</string>
+    <string name="forgot_patient_body">Khôi phục mật khẩu sẽ có ở màn Xác thực tài khoản (BN02).</string>
+    <string name="register_soon">Tạo tài khoản sẽ có ở màn Xác thực tài khoản (BN02).</string>
+    <string name="ok">Đã hiểu</string>
+    <string name="staff_chooser_title">Đăng nhập nhân viên</string>
+
+    <string name="login_breadcrumb_patient">AN TÂM / BỆNH NHÂN</string>
+    <string name="login_breadcrumb_reception">AN TÂM / LỄ TÂN</string>
+    <string name="login_breadcrumb_doctor">AN TÂM / BÁC SĨ</string>
+    <string name="admin_breadcrumb">AN TÂM / QUẢN TRỊ</string>
+
+    <string name="login_title_patient">Chào mừng trở lại</string>
+    <string name="login_title_staff">Đăng nhập</string>
+    <string name="login_title_doctor">Đăng nhập bác sĩ</string>
+
+    <string name="login_sub_patient">Đăng nhập tài khoản bệnh nhân</string>
+    <string name="login_sub_reception">Lễ tân · Tài khoản được cấp</string>
+    <string name="login_sub_doctor">Tài khoản do phòng khám cấp</string>
+    <string name="login_sub_admin">Quản trị viên · Tài khoản được cấp</string>
+
+    <string name="hero_label">AN TÂM</string>
+    <string name="hero_title_patient">Đồng hành cùng mẹ suốt hành trình thai kỳ</string>
+    <string name="hero_sub_patient">Lịch khám · Hồ sơ thai kỳ · Hỏi bác sĩ</string>
+    <string name="hero_title_reception">Đón mẹ bầu nhanh và chu đáo</string>
+    <string name="hero_sub_reception">Tiếp nhận · Hàng đợi · Thu phí</string>
+    <string name="hero_title_doctor">Chăm sóc mẹ và bé từ mỗi lần khám</string>
+    <string name="hero_sub_doctor">Ca khám · Kết quả · Theo dõi sau khám</string>
+    <string name="hero_title_admin">Vận hành phòng khám sản phụ khoa</string>
+    <string name="hero_sub_admin">Tài khoản · Dịch vụ · Báo cáo</string>
+
+    <string name="hint_email">Email</string>
+    <string name="hint_account">Tài khoản</string>
+    <string name="hint_phone">Số điện thoại</string>
+
+    <string name="info_reception_title">Phạm vi công việc</string>
+    <string name="info_reception_body">Lịch hẹn, tiếp nhận, thu phí và phân loại biểu mẫu.</string>
+    <string name="info_doctor_title">Quyền truy cập</string>
+    <string name="info_doctor_body">Chỉ mở ca khám và hồ sơ được phân công còn hiệu lực.</string>
+    <string name="info_admin_title">Cần hỗ trợ tài khoản?</string>
+    <string name="info_admin_body">Liên hệ người quản lý để khôi phục quyền truy cập.</string>
+
+    <!-- QTV02 Tổng quan -->
+    <string name="qtv02_title">Tổng quan</string>
+    <string name="qtv02_subtitle">Phòng khám AN TÂM</string>
+    <string name="qtv02_greeting">Chào Phương</string>
+    <string name="qtv02_period_label">Kỳ báo cáo</string>
+    <string name="qtv02_ops">Quản lý vận hành</string>
+    <string name="qtv02_ops_sub">Nhân sự, dịch vụ, ca làm và phân công</string>
+    <string name="qtv02_refund_check">Hoàn phí cần kiểm tra</string>
+    <string name="qtv02_assign_request">Đề nghị phân công</string>
+    <string name="qtv02_net_revenue">Thu ròng trong kỳ</string>
+
+    <!-- QTV03 Quản lý -->
+    <string name="qtv03_title">Vận hành</string>
+    <string name="qtv03_subtitle">Các chức năng vận hành</string>
+    <string name="qtv03_hero_label">QUẢN LÝ</string>
+    <string name="qtv03_hero_title">Vận hành phòng khám</string>
+    <string name="menu_staff">Tài khoản &amp; nhân sự</string>
+    <string name="menu_staff_sub">Cấp, sửa, khóa tài khoản nhân viên</string>
+    <string name="menu_services">Dịch vụ &amp; bảng giá</string>
+    <string name="menu_services_sub">Khám thai, siêu âm, khám phụ khoa</string>
+    <string name="menu_schedule">Lịch làm việc</string>
+    <string name="menu_schedule_sub">Ca sáng và chiều · Khung 30 phút</string>
+    <string name="menu_assign">Phân công bác sĩ</string>
+    <string name="menu_assign_sub">Người phụ trách hồ sơ thai kỳ</string>
+    <string name="menu_templates">Mẫu phản hồi lễ tân</string>
+    <string name="menu_templates_sub">Mẫu hành chính được duyệt</string>
+
+    <!-- QTV04 Tài khoản & nhân sự -->
+    <string name="qtv04_title">Tài khoản &amp; nhân sự</string>
+    <string name="qtv04_subtitle">Phân quyền theo vai trò</string>
+    <string name="qtv04_search_hint">Tên hoặc số điện thoại</string>
+    <string name="qtv04_action">Cấp / chỉnh sửa tài khoản</string>
+    <string name="qtv04_count">%1$d nhân viên · Phân quyền theo vai trò</string>
+    <string name="qtv04_empty_title">Không tìm thấy nhân viên</string>
+    <string name="qtv04_empty_message">Thử tên hoặc số điện thoại khác.</string>
 </resources>
