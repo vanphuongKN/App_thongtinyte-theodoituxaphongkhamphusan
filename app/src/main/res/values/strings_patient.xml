@@ -1,0 +1,156 @@
+<resources>
+    <!-- Chung cho bệnh nhân -->
+    <string name="slots_empty">Chưa có khung giờ trống. Vui lòng thử lại sau.</string>
+    <string name="slot_full">Đã kín</string>
+    <string name="doctor_display_name">BS. %1$s</string>
+    <string name="service_title_chevron">%1$s ›</string>
+    <string name="patient_breadcrumb">AN TÂM / BỆNH NHÂN</string>
+
+    <!-- BN06 Chọn dịch vụ -->
+    <string name="bn06_title">Chọn dịch vụ</string>
+    <string name="bn06_subtitle">%1$d dịch vụ · Giá công khai</string>
+    <string name="bn06_hero_label">DỊCH VỤ SẢN PHỤ KHOA</string>
+    <string name="bn06_hero_title">Chọn dịch vụ phù hợp với mẹ</string>
+    <string name="bn06_hero_sub">Giá công khai · Thanh toán sau khi khám xong</string>
+    <string name="bn06_doctors_title">Bác sĩ thực hiện</string>
+    <string name="bn06_before_title">Trước khi đặt</string>
+    <string name="bn06_before_body">Chọn hồ sơ thai kỳ, khung giờ trống và ghi lý do khám. Mẹ có thể dời hoặc hủy trước giờ khám theo quy định phòng khám.</string>
+    <string name="bn06_service_meta">%1$s · %2$d phút</string>
+    <string name="bn06_doctor_meta">%1$s · %2$s</string>
+    <string name="bn06_empty_title">Chưa có dịch vụ</string>
+    <string name="bn06_empty_message">Phòng khám chưa mở dịch vụ nào.</string>
+    <string name="bn06_no_doctor">Chưa có bác sĩ cho dịch vụ này.</string>
+
+    <!-- BN07 Đặt lịch khám -->
+    <string name="bn07_title">Đặt lịch khám</string>
+    <string name="bn07_doctor_label">BÁC SĨ PHỤ TRÁCH</string>
+    <string name="bn07_service_label">Dịch vụ đã chọn</string>
+    <string name="bn07_profile_label">Hồ sơ sử dụng</string>
+    <string name="bn07_profile_chip">%1$s · %2$s</string>
+    <string name="bn07_profile_confirmed">Đã xác nhận</string>
+    <string name="bn07_profile_unconfirmed">Chưa xác nhận</string>
+    <string name="bn07_create_profile">Tạo thêm hồ sơ</string>
+    <string name="bn07_no_profile">Mẹ chưa có hồ sơ thai kỳ. Hãy tạo hồ sơ để đặt lịch.</string>
+    <string name="bn07_slot_label">Khung giờ</string>
+    <string name="bn07_reason_hint">Lý do khám (không bắt buộc)</string>
+    <string name="bn07_confirm">Xác nhận đặt lịch</string>
+    <string name="bn07_confirming">Đang đặt lịch…</string>
+    <string name="bn07_pick_profile">Vui lòng chọn hồ sơ thai kỳ.</string>
+    <string name="bn07_pick_slot">Vui lòng chọn khung giờ.</string>
+    <string name="bn07_slot_taken_title">Không thể đặt lịch này</string>
+    <string name="bn07_slot_taken_message">Khung giờ vừa có người khác đặt. Mẹ vui lòng chọn khung giờ khác.</string>
+    <string name="bn07_not_allowed_title">Chưa đặt được lịch</string>
+
+    <!-- BN08 Lịch khám của tôi -->
+    <string name="bn08_title">Lịch khám của tôi</string>
+    <string name="bn08_subtitle">Lịch hẹn, QR và thứ tự chờ</string>
+    <string name="bn08_today_label">LỊCH KHÁM CỦA MẸ</string>
+    <string name="bn08_today_title">Hôm nay · %1$s</string>
+    <string name="bn08_none_title">Chưa có lịch khám</string>
+    <string name="bn08_none_message">Đặt lịch khám để nhận mã QR check-in.</string>
+    <string name="bn08_upcoming">Sắp tới</string>
+    <string name="bn08_new">Đặt lịch khám mới</string>
+    <string name="bn08_rules_title">Quy định</string>
+    <string name="bn08_rules_body">Đặt trước giờ khám tối thiểu %1$d giờ. Dời hoặc hủy trước giờ khám %2$d giờ (chưa check-in).</string>
+    <string name="bn08_booked_title">Đặt lịch thành công</string>
+    <string name="bn08_booked_message">Mã QR check-in của mẹ có trong chi tiết lịch bên dưới.</string>
+    <string name="bn08_cancelled_title">Đã hủy lịch</string>
+    <string name="bn08_cancelled_message">Khung giờ đã được trả lại.</string>
+    <string name="bn08_rescheduled_title">Đã dời lịch</string>
+    <string name="bn08_rescheduled_message">Lịch khám đã chuyển sang giờ mới.</string>
+    <string name="bn08_row_meta">%1$s · %2$s · %3$s</string>
+
+    <!-- Chi tiết lịch / dời / hủy -->
+    <string name="detail_time">Thời gian</string>
+    <string name="detail_doctor">Bác sĩ</string>
+    <string name="detail_profile">Hồ sơ</string>
+    <string name="detail_service">Dịch vụ</string>
+    <string name="detail_reason">Lý do</string>
+    <string name="detail_qr_caption">%1$s · Xuất trình tại quầy</string>
+    <string name="detail_queue">Số thứ tự của mẹ: %1$d</string>
+    <string name="detail_serving">Đang khám: số %1$d</string>
+    <string name="detail_waiting">Chưa gọi khám</string>
+    <string name="action_reschedule">Dời lịch</string>
+    <string name="action_cancel">Hủy lịch</string>
+    <string name="action_confirm_reschedule">Xác nhận dời lịch</string>
+    <string name="reschedule_title">Chọn giờ mới</string>
+    <string name="reschedule_current">Lịch hiện tại: %1$s</string>
+    <string name="cancel_title">Hủy lịch khám</string>
+    <string name="cancel_reason_hint">Lý do hủy (bắt buộc)</string>
+    <string name="cancel_reason_required">Vui lòng nhập lý do hủy</string>
+    <string name="cancel_confirm">Hủy lịch</string>
+    <string name="cancel_keep">Giữ lịch</string>
+    <string name="action_close">Đóng</string>
+    <string name="status_checked_in_hint">Đã check-in. Mẹ vui lòng chờ gọi số.</string>
+
+    <!-- Tạo hồ sơ thai kỳ (BN05) -->
+    <string name="profile_create_title">Tạo hồ sơ thai kỳ</string>
+    <string name="profile_create_note">Hồ sơ mới ở trạng thái "Chưa xác nhận" cho đến khi bác sĩ xác nhận tuổi thai.</string>
+    <string name="profile_name_hint">Tên hồ sơ</string>
+    <string name="profile_lmp_hint">Ngày đầu kỳ kinh cuối</string>
+    <string name="profile_history_hint">Tiền sử sản khoa</string>
+    <string name="profile_allergy_hint">Bệnh lý / dị ứng</string>
+    <string name="profile_note_hint">Ghi chú</string>
+    <string name="profile_save">Lưu hồ sơ</string>
+    <string name="profile_saving">Đang lưu…</string>
+    <string name="profile_error_name">Nhập tên hồ sơ</string>
+    <string name="profile_error_lmp">Chọn ngày đầu kỳ kinh cuối</string>
+    <string name="profile_error_lmp_future">Ngày kinh cuối không được ở tương lai</string>
+    <string name="profile_error_lmp_old">Ngày kinh cuối quá xa (hơn 45 tuần)</string>
+    <string name="profile_pick_date">Chọn ngày đầu kỳ kinh cuối</string>
+    <string name="qr_description">Mã QR check-in tại quầy</string>
+
+    <!-- Thẻ thai kỳ dùng chung (BN03, BN05) -->
+    <string name="preg_label">HỒ SƠ THAI KỲ · %1$s</string>
+    <string name="preg_label_home">THAI KỲ CỦA BẠN · %1$s</string>
+    <string name="preg_due">Dự sinh %1$s · còn %2$d ngày</string>
+    <string name="preg_due_overdue">Dự sinh %1$s · quá %2$d ngày</string>
+    <string name="preg_due_confirmed">Dự sinh %1$s · Bác sĩ đã xác nhận</string>
+    <string name="preg_due_unconfirmed">Dự sinh %1$s · Ước tính, chờ bác sĩ xác nhận</string>
+    <string name="preg_no_lmp">Chưa có ngày kinh cuối</string>
+    <string name="preg_trimester">Tam cá nguyệt %1$d</string>
+    <string name="preg_week12">12 tuần</string>
+    <string name="preg_week28">28 tuần</string>
+    <string name="preg_week40">40</string>
+
+    <!-- BN05 Hồ sơ thai kỳ -->
+    <string name="bn05_title">Hồ sơ thai kỳ</string>
+    <string name="bn05_subtitle">Theo dõi từng thai kỳ riêng biệt</string>
+    <string name="bn05_journey">Hành trình thai kỳ</string>
+    <string name="bn05_here">· Mẹ đang ở đây</string>
+    <string name="bn05_week_range">%1$d–%2$d tuần</string>
+    <string name="bn05_week_single">%1$d tuần</string>
+    <string name="bn05_metrics">Theo dõi chỉ số</string>
+    <string name="bn05_metrics_sub">Biểu đồ và việc cần thực hiện</string>
+    <string name="bn05_history">Lịch sử khám</string>
+    <string name="bn05_history_sub">Các lần khám theo hồ sơ này</string>
+    <string name="bn05_new_profile">Tạo hồ sơ mới</string>
+    <string name="bn05_empty_title">Mẹ chưa có hồ sơ thai kỳ</string>
+    <string name="bn05_empty_message">Tạo hồ sơ để theo dõi tuổi thai và đặt lịch khám.</string>
+    <string name="bn05_created_title">Đã tạo hồ sơ</string>
+    <string name="bn05_created_message">Hồ sơ đang ở trạng thái "Chưa xác nhận" cho đến khi bác sĩ xác nhận.</string>
+    <string name="bn05_history_note">Tiền sử sản khoa</string>
+    <string name="bn05_allergy_note">Bệnh lý / dị ứng</string>
+
+    <!-- BN03 Trang chủ -->
+    <string name="bn03_greeting">Chào %1$s</string>
+    <string name="bn03_today_label">LỊCH KHÁM HÔM NAY</string>
+    <string name="bn03_next_label">LỊCH KHÁM SẮP TỚI</string>
+    <string name="bn03_qr_button">Mã QR check-in tại quầy</string>
+    <string name="bn03_no_today_title">Hôm nay chưa có lịch khám</string>
+    <string name="bn03_no_today_message">Đặt lịch khám để giữ chỗ và nhận mã QR check-in.</string>
+    <string name="bn03_services">Dịch vụ của tôi</string>
+    <string name="bn03_s_book">Đặt lịch khám</string>
+    <string name="bn03_s_results">Kết quả khám</string>
+    <string name="bn03_s_meds">Đơn thuốc</string>
+    <string name="bn03_s_pay">Thanh toán</string>
+    <string name="bn03_s_refund">Hoàn phí</string>
+    <string name="bn03_s_ask">Hỏi bác sĩ</string>
+    <string name="bn03_start_title">Bắt đầu cùng AN TÂM</string>
+    <string name="bn03_start_1">1. Tạo hồ sơ thai kỳ đầu tiên</string>
+    <string name="bn03_start_2">2. Đặt lịch khám và nhận mã QR</string>
+    <string name="bn03_start_3">3. Theo dõi kết quả, đơn thuốc, chỉ số</string>
+    <string name="bn03_start_create">Tạo hồ sơ đầu tiên</string>
+    <string name="bn03_start_gyn">Đặt khám phụ khoa</string>
+    <string name="bn03_date_tile">THG %1$d</string>
+</resources>
