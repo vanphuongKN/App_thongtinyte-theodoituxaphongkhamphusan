@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EPDS: 10 câu, mỗi câu 4 lựa chọn; điểm = vị trí lựa chọn (0..3). Nội dung theo thang Edinburgh, dùng để sàng lọc, không thay chẩn đoán. -->
+    <string-array name="epds_questions">
+        <item>Tôi có thể cười và nhìn thấy mặt vui của sự việc</item>
+        <item>Tôi trông đợi mọi việc với niềm vui</item>
+        <item>Tôi tự trách mình một cách không cần thiết khi có chuyện không ổn</item>
+        <item>Tôi lo lắng hoặc bất an mà không có lý do chính đáng</item>
+        <item>Tôi thấy sợ hãi hoặc hoảng loạn mà không có lý do chính đáng</item>
+        <item>Mọi việc dồn dập khiến tôi quá tải</item>
+        <item>Tôi khó ngủ vì cảm thấy buồn bã</item>
+        <item>Tôi cảm thấy buồn hoặc đau khổ</item>
+        <item>Tôi buồn đến mức khóc</item>
+        <item>Ý nghĩ tự làm hại bản thân đã xảy ra với tôi</item>
+    </string-array>
+    <string-array name="epds_q1">
+        <item>Nhiều như tôi vẫn có thể</item>
+        <item>Không còn nhiều như trước</item>
+        <item>Chắc chắn không còn nhiều như trước</item>
+        <item>Hoàn toàn không</item>
+    </string-array>
+    <string-array name="epds_q2">
+        <item>Nhiều như trước đây</item>
+        <item>Ít hơn trước đây</item>
+        <item>Chắc chắn ít hơn trước đây</item>
+        <item>Hầu như không</item>
+    </string-array>
+    <string-array name="epds_q3">
+        <item>Không bao giờ</item>
+        <item>Không thường xuyên</item>
+        <item>Có, đôi khi</item>
+        <item>Có, hầu hết thời gian</item>
+    </string-array>
+    <string-array name="epds_q4">
+        <item>Không, hoàn toàn không</item>
+        <item>Hầu như không</item>
+        <item>Có, đôi khi</item>
+        <item>Có, rất thường xuyên</item>
+    </string-array>
+    <string-array name="epds_q5">
+        <item>Không, hoàn toàn không</item>
+        <item>Không, không nhiều</item>
+        <item>Có, đôi khi</item>
+        <item>Có, khá nhiều</item>
+    </string-array>
+    <string-array name="epds_q6">
+        <item>Không, tôi đối phó tốt như mọi khi</item>
+        <item>Không, hầu hết thời gian tôi đối phó khá tốt</item>
+        <item>Có, đôi khi tôi không đối phó tốt như thường</item>
+        <item>Có, hầu hết thời gian tôi không thể đối phó</item>
+    </string-array>
+    <string-array name="epds_q7">
+        <item>Không, hoàn toàn không</item>
+        <item>Không thường xuyên</item>
+        <item>Có, đôi khi</item>
+        <item>Có, hầu hết thời gian</item>
+    </string-array>
+    <string-array name="epds_q8">
+        <item>Không, hoàn toàn không</item>
+        <item>Không thường xuyên</item>
+        <item>Có, khá thường xuyên</item>
+        <item>Có, hầu hết thời gian</item>
+    </string-array>
+    <string-array name="epds_q9">
+        <item>Không bao giờ</item>
+        <item>Chỉ thỉnh thoảng</item>
+        <item>Khá thường xuyên</item>
+        <item>Hầu hết thời gian</item>
+    </string-array>
+    <string-array name="epds_q10">
+        <item>Không bao giờ</item>
+        <item>Hầu như không bao giờ</item>
+        <item>Đôi khi</item>
+        <item>Khá thường xuyên</item>
+    </string-array>
+</resources>
