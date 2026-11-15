@@ -1,0 +1,130 @@
+<resources>
+    <string name="doctor_breadcrumb">AN TÂM / BÁC SĨ</string>
+    <string name="doctor_title_prefix">BS. %1$s</string>
+
+    <!-- BS02 Hôm nay của bác sĩ -->
+    <string name="bs02_title">Hôm nay của bác sĩ</string>
+    <string name="bs02_subtitle">%1$s · %2$s</string>
+    <string name="bs02_shift_label">%1$s · %2$s</string>
+    <string name="bs02_shift_morning">CA SÁNG</string>
+    <string name="bs02_shift_afternoon">CA CHIỀU</string>
+    <string name="bs02_greeting">Chào BS. %1$s</string>
+    <string name="bs02_waiting_none">Chưa có lượt chờ</string>
+    <string name="bs02_waiting_count">%1$d lượt chờ</string>
+    <string name="bs02_row_schedule">Lịch làm việc ›</string>
+    <string name="bs02_row_schedule_sub">%1$d khung, mỗi khung 30 phút</string>
+    <string name="bs02_row_schedule_none">Hôm nay không có khung làm việc</string>
+    <string name="bs02_row_queue">Hàng đợi khám ›</string>
+    <string name="bs02_row_queue_sub">Lượt được lễ tân tiếp nhận</string>
+    <string name="bs02_row_profiles">Hồ sơ đang phụ trách ›</string>
+    <string name="bs02_row_profiles_none">Chưa có hồ sơ được phân công</string>
+    <string name="bs02_row_plan">Kế hoạch sau khám ›</string>
+    <string name="bs02_row_plan_sub">Việc theo dõi và yêu cầu của bệnh nhân</string>
+    <string name="bs02_completed_title">Đã hoàn tất ca khám</string>
+    <string name="bs02_completed_message">Hóa đơn %1$s · %2$s. Bệnh nhân đã được báo.</string>
+
+    <!-- BS04 Hàng đợi khám -->
+    <string name="bs04_title">Hàng đợi khám</string>
+    <string name="bs04_subtitle">Lượt đã được lễ tân tiếp nhận</string>
+    <string name="bs04_hero_label">HÀNG ĐỢI KHÁM</string>
+    <string name="bs04_hero_title">Mẹ bầu đã tiếp nhận</string>
+    <string name="bs04_hero_sub">Lễ tân check-in, bác sĩ bắt đầu khám</string>
+    <string name="bs04_empty_title">Chưa có lượt chờ</string>
+    <string name="bs04_empty_message">Lượt đã hoàn tất được loại khỏi danh sách chờ. Đợi lễ tân tiếp nhận lượt tiếp theo.</string>
+    <string name="bs04_back_overview">Về tổng quan</string>
+    <string name="bs04_row_title">Số %1$d · %2$s</string>
+    <string name="bs04_row_sub">%1$s · %2$s</string>
+    <string name="bs04_row_serving">Đang khám</string>
+    <string name="bs04_row_priority">Ưu tiên</string>
+    <string name="bs04_action_profile">Xem hồ sơ trước khám</string>
+    <string name="bs04_action_start">Bắt đầu khám</string>
+    <string name="bs04_action_resume">Tiếp tục khám</string>
+    <string name="bs04_started">Đã bắt đầu khám</string>
+
+    <!-- BS05 Hồ sơ bệnh nhân -->
+    <string name="bs05_list_title">Hồ sơ đang phụ trách</string>
+    <string name="bs05_list_subtitle">Chỉ hồ sơ được phân công còn hiệu lực</string>
+    <string name="bs05_list_empty_title">Chưa có hồ sơ</string>
+    <string name="bs05_list_empty_message">Quản trị viên chưa phân công hồ sơ nào cho bác sĩ.</string>
+    <string name="bs05_title">Hồ sơ bệnh nhân</string>
+    <string name="bs05_row_history">Tiền sử / dị ứng</string>
+    <string name="bs05_row_history_note">Thông tin do bệnh nhân khai; đối chiếu trước khi ghi nhận.</string>
+    <string name="bs05_row_assign">Phân công</string>
+    <string name="bs05_row_assign_active">%1$s · BS. %2$s · Đang hiệu lực</string>
+    <string name="bs05_row_assign_none">%1$s · Chưa phân công (đang có ca khám)</string>
+    <string name="bs05_row_age">Tuổi thai xác nhận</string>
+    <string name="bs05_row_age_none">Chưa xác nhận</string>
+    <string name="bs05_row_due">Ngày dự sinh</string>
+    <string name="bs05_row_basis">Căn cứ</string>
+    <string name="bs05_confirm_btn">Xác nhận / điều chỉnh tuổi thai</string>
+    <string name="bs05_denied_title">Hết quyền xem hồ sơ</string>
+    <string name="bs05_denied_message">Phân công đã được thu hồi hoặc ca khám đã kết thúc. Liên hệ quản trị viên nếu cần.</string>
+    <string name="bs05_confirmed_title">Đã cập nhật tuổi thai</string>
+    <string name="bs05_confirmed_message">Lịch sử thay đổi đã được lưu.</string>
+    <string name="gest_title">Xác nhận tuổi thai</string>
+    <string name="gest_lmp">Ngày đầu kỳ kinh cuối</string>
+    <string name="gest_basis">Căn cứ tính tuổi thai (bắt buộc)</string>
+    <string name="gest_reason">Lý do xác nhận / điều chỉnh (bắt buộc)</string>
+    <string name="gest_save">Lưu xác nhận</string>
+    <string name="gest_err_basis">Nhập căn cứ tính tuổi thai</string>
+    <string name="gest_err_reason">Nhập lý do</string>
+    <string name="gest_err_lmp">Chọn ngày kinh cuối</string>
+
+    <!-- BS06 Ca khám & kết quả -->
+    <string name="bs06_title">Ca khám &amp; kết quả</string>
+    <string name="bs06_subtitle">%1$s · %2$s</string>
+    <string name="bs06_hero_label">CA KHÁM %1$s</string>
+    <string name="bs06_hero_title">Ghi kết quả khám</string>
+    <string name="bs06_hero_sub_draft">Bản nháp chưa công bố · xác nhận để bệnh nhân xem</string>
+    <string name="bs06_hero_sub_signed">Kết quả đã xác nhận · phiên bản %1$d</string>
+    <string name="bs06_pill_none">Chưa ghi · Chưa công bố</string>
+    <string name="bs06_pill_draft">Bản nháp · Chưa công bố</string>
+    <string name="bs06_pill_signed">Đã xác nhận</string>
+    <string name="bs06_status_label">Trạng thái kết quả</string>
+    <string name="bs06_status_draft">Bản nháp · Chưa công bố</string>
+    <string name="bs06_status_signed">Đã xác nhận · Bệnh nhân xem được sau khi hoàn tất ca</string>
+    <string name="bs06_symptoms">Lý do / triệu chứng</string>
+    <string name="bs06_findings">Kết quả thăm khám</string>
+    <string name="bs06_conclusion">Kết luận *</string>
+    <string name="bs06_advice">Hướng dẫn</string>
+    <string name="bs06_followup">Ngày tái khám</string>
+    <string name="bs06_followup_pick">Chọn ngày tái khám</string>
+    <string name="bs06_save_draft">Lưu nháp</string>
+    <string name="bs06_sign">Xác nhận kết quả</string>
+    <string name="bs06_saving">Đang lưu…</string>
+    <string name="bs06_rx_row">Đơn thuốc ›</string>
+    <string name="bs06_rx_sub">Kê thuốc, phát hành hoặc điều chỉnh</string>
+    <string name="bs06_metrics_row">Chỉ số &amp; tệp kết quả ›</string>
+    <string name="bs06_metrics_sub">Ghi lần đo, thêm tệp cho bệnh nhân xem</string>
+    <string name="bs06_complete">Hoàn tất ca khám</string>
+    <string name="bs06_adjust">Điều chỉnh kết quả</string>
+    <string name="bs06_adjust_reason">Lý do điều chỉnh (bắt buộc)</string>
+    <string name="bs06_adjust_reason_required">Vui lòng nhập lý do điều chỉnh</string>
+    <string name="bs06_adjust_title">Điều chỉnh kết quả đã xác nhận</string>
+    <string name="bs06_adjust_note">Bản đã xác nhận được giữ nguyên; hệ thống tạo phiên bản mới kèm lý do.</string>
+    <string name="bs06_saved">Đã lưu bản nháp</string>
+    <string name="bs06_signed_ok">Đã xác nhận kết quả</string>
+    <string name="bs06_adjust_started">Đã tạo phiên bản mới để điều chỉnh</string>
+    <string name="bs06_retry_save">Thử lại lưu</string>
+    <string name="bs06_not_started">Ca chưa ở trạng thái đang khám. Hãy bắt đầu khám từ hàng đợi.</string>
+    <string name="bs06_conclusion_required">Kết luận là bắt buộc</string>
+
+    <!-- BS09 Hoàn tất ca khám -->
+    <string name="bs09_title">Hoàn tất ca khám</string>
+    <string name="bs09_subtitle">%1$s · Kiểm tra trước khi đóng ca</string>
+    <string name="bs09_hero_label">HOÀN TẤT CA</string>
+    <string name="bs09_hero_title">Kiểm tra trước khi đóng ca</string>
+    <string name="bs09_hero_sub">Hệ thống tự lập khoản thu khi hoàn tất</string>
+    <string name="bs09_row_result">Kết quả khám</string>
+    <string name="bs09_result_signed">Đã xác nhận</string>
+    <string name="bs09_result_none">Chưa xác nhận · cần kết luận</string>
+    <string name="bs09_row_rx">Đơn thuốc</string>
+    <string name="bs09_rx_none">Chưa phát hành · Không bắt buộc kê thuốc</string>
+    <string name="bs09_rx_issued">Đã phát hành</string>
+    <string name="bs09_rx_draft">Bản nháp · cần phát hành hoặc hủy trước khi hoàn tất</string>
+    <string name="bs09_row_fee">Khoản thu sau khám</string>
+    <string name="bs09_fee_sub">%1$s · %2$s. Hệ thống lập hóa đơn khi hoàn tất ca.</string>
+    <string name="bs09_complete">Hoàn tất ca khám</string>
+    <string name="bs09_completing">Đang hoàn tất…</string>
+    <string name="bs09_back_result">Quay lại kết quả</string>
+</resources>
