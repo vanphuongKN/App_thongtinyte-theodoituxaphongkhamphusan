@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung hồng nhạt chứa các việc cần xử lý -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#FFE9EE" android:endColor="#FFF5F6" />
+    <stroke android:width="1dp" android:color="@color/stroke_soft" />
+    <corners android:radius="24dp" />
+</shape>

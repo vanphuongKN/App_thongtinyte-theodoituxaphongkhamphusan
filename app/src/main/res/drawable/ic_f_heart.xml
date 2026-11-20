@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Biểu tượng nét mảnh theo Figma "Materna"; đổi màu bằng app:tint -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="18" android:viewportHeight="18">
+    <path android:pathData="M15.6 3.45C15.2167 3.0645 14.7609 2.75858 14.2589 2.54983C13.7569 2.34107 13.2187 2.23361 12.675 2.23361C12.1313 2.23361 11.5931 2.34107 11.0911 2.54983C10.5891 2.75858 10.1333 3.0645 9.75 3.45L9 4.275L8.25 3.45C7.47424 2.67424 6.42209 2.23843 5.325 2.23843C4.22791 2.23843 3.17576 2.67424 2.4 3.45C1.62424 4.22576 1.18843 5.27791 1.18843 6.375C1.18843 7.47209 1.62424 8.52424 2.4 9.3L3.15 10.125L9 15.75L14.85 10.125L15.6 9.3C15.9855 8.91666 16.2914 8.4609 16.5002 7.95892C16.7089 7.45694 16.8164 6.91865 16.8164 6.375C16.8164 5.83135 16.7089 5.29306 16.5002 4.79108C16.2914 4.2891 15.9855 3.83334 15.6 3.45Z" android:strokeColor="#FFFFFF" android:strokeWidth="1.425" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

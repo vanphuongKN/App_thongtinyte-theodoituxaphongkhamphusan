@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- BN09 · Kết quả khám -->
+    <string name="bn09_title">Kết quả khám</string>
+    <string name="bn09_subtitle">Chỉ hiển thị kết quả đã xác nhận</string>
+    <string name="bn09_hero_label">KẾT QUẢ KHÁM</string>
+    <string name="bn09_hero_title">Kết quả của mẹ và bé</string>
+    <string name="bn09_hero_sub">Chỉ hiển thị kết quả bác sĩ đã xác nhận, kèm tệp được phép xem.</string>
+    <string name="bn09_pending_title">Ca khám %1$s chưa công bố</string>
+    <string name="bn09_pending_sub">Kết quả sẽ xuất hiện sau khi bác sĩ xác nhận.</string>
+    <string name="bn09_none_title">Chưa có kết quả khám</string>
+    <string name="bn09_none_sub">Kết quả xuất hiện sau khi bác sĩ xác nhận ở buổi khám.</string>
+    <string name="bn09_result_title">%1$s · %2$s</string>
+    <string name="bn09_result_sub">Đã xác nhận · %1$s</string>
+    <string name="bn09_adjusted">điều chỉnh (bản %1$d)</string>
+    <string name="bn09_rx_row">Đơn thuốc đã phát hành ›</string>
+    <string name="bn09_rx_sub">Xem hướng dẫn và nhắc uống</string>
+    <string name="bn09_chart_row">Biểu đồ &amp; công việc ›</string>
+    <string name="bn09_chart_sub">Theo dõi %1$s</string>
+    <string name="bn09_d_conclusion">Kết luận</string>
+    <string name="bn09_d_findings">Kết quả thăm khám</string>
+    <string name="bn09_d_advice">Hướng dẫn của bác sĩ</string>
+    <string name="bn09_d_followup">Ngày tái khám</string>
+    <string name="bn09_d_adjust">Bản này đã được bác sĩ điều chỉnh. Lý do: %1$s</string>
+    <string name="bn09_files">Tệp (%1$d)</string>
+    <string name="bn09_files_title">Tệp được phép xem</string>
+    <string name="bn09_file_missing">Không mở được tệp này.</string>
+    <string name="bn09_no_viewer">Máy chưa có ứng dụng mở loại tệp này.</string>
+
+    <!-- BN10 · Đơn thuốc & lời nhắc -->
+    <string name="bn10_title">Đơn thuốc &amp; lời nhắc</string>
+    <string name="bn10_hero_label">ĐƠN THUỐC &amp; LỜI NHẮC</string>
+    <string name="bn10_hero_next">Lần uống tiếp theo · %1$s</string>
+    <string name="bn10_hero_none">Chưa bật lời nhắc</string>
+    <string name="bn10_hero_sub">Chỉ dùng thuốc theo hướng dẫn bác sĩ đã kê.</string>
+    <string name="bn10_no_new_title">Chưa có đơn mới</string>
+    <string name="bn10_no_new_sub">Đơn sẽ xuất hiện khi bác sĩ phát hành.</string>
+    <string name="bn10_rx_title">%1$s · %2$s</string>
+    <string name="bn10_rx_sub">%1$s · phiên bản %2$d</string>
+    <string name="bn10_item_sub">%1$s · %2$s · %3$d ngày</string>
+    <string name="bn10_reminder_off">Chưa bật nhắc · chạm để bật</string>
+    <string name="bn10_reminder_on">Nhắc lúc %1$s</string>
+    <string name="bn10_old_sub">Đơn cũ · Đã kết thúc lịch nhắc. Không tự sử dụng lại đơn cũ.</string>
+    <string name="bn10_enable_default">Bật nhắc lúc %1$s</string>
+    <string name="bn10_disable">Tắt nhắc</string>
+    <string name="bn10_on">Đã bật lời nhắc uống thuốc.</string>
+    <string name="bn10_off">Đã tắt lời nhắc.</string>
+    <string name="bn10_no_notif">Chưa cấp quyền thông báo nên máy sẽ không hiện lời nhắc. Bạn có thể cấp trong Cài đặt.</string>
+    <string name="bn10_back">Về kết quả khám</string>
+    <string name="reminder_channel">Nhắc uống thuốc</string>
+    <string name="reminder_title">Đến giờ uống %1$s</string>
+    <string name="reminder_text">%1$s · %2$s</string>
+
+    <!-- BN11 · Theo dõi thai kỳ + EPDS -->
+    <string name="bn11_title">Theo dõi thai kỳ</string>
+    <string name="bn11_subtitle">Chỉ số và việc cần làm</string>
+    <string name="bn11_hero_label">THEO DÕI THAI KỲ</string>
+    <string name="bn11_hero_title">Bé %1$s · %2$s tuần</string>
+    <string name="bn11_hero_sub">Biểu đồ dùng số đo bác sĩ đã xác nhận</string>
+    <string name="bn11_no_weight">chưa có số đo</string>
+    <string name="bn11_no_metrics">Chưa có số đo nào được bác sĩ xác nhận.</string>
+    <string name="bn11_source_title">Nguồn dữ liệu</string>
+    <string name="bn11_source_body">Chỉ hiển thị số đo do bác sĩ xác nhận. Số liệu dùng để theo dõi, không thay lời khuyên của bác sĩ.</string>
+    <string name="bn11_epds_label">SÀNG LỌC SỨC KHỎE TINH THẦN</string>
+    <string name="bn11_epds_title">Sàng lọc sức khỏe tinh thần (EPDS)</string>
+    <string name="bn11_epds_body">10 câu · khoảng 3 phút · %1$s. Kết quả chỉ bạn và bác sĩ phụ trách xem.</string>
+    <string name="bn11_epds_last">Lần gần nhất %1$s: %2$d điểm</string>
+    <string name="bn11_epds_never">Bạn chưa làm bài lần nào</string>
+    <string name="bn11_epds_start">Bắt đầu bài sàng lọc</string>
+
+    <string name="epds_title">Sàng lọc tinh thần</string>
+    <string name="epds_progress">Câu %1$d / %2$d</string>
+    <string name="epds_hero_label">CÂU %1$d · TRONG 7 NGÀY QUA</string>
+    <string name="epds_hero_sub">Chọn câu đúng nhất với cảm giác của bạn.</string>
+    <string name="epds_next">Câu tiếp</string>
+    <string name="epds_prev">Câu trước</string>
+    <string name="epds_finish">Hoàn tất</string>
+    <string name="epds_done_subtitle">Đã lưu kết quả</string>
+    <string name="epds_done_label">ĐÃ LƯU KẾT QUẢ</string>
+    <string name="epds_done_title">Cảm ơn bạn · %1$d điểm</string>
+    <string name="epds_done_body">Bác sĩ phụ trách có thể xem kết quả này. Bài sàng lọc không thay chẩn đoán; nếu thấy mệt mỏi kéo dài, hãy trao đổi với bác sĩ.</string>
+    <string name="epds_urgent_label">CẦN LIÊN HỆ NGAY</string>
+    <string name="epds_urgent_title">Bạn không đơn độc</string>
+    <string name="epds_urgent_body">Bạn đã chọn một câu trả lời về ý nghĩ làm hại bản thân. Bác sĩ phụ trách đã được báo để liên hệ sớm.</string>
+    <string name="epds_urgent_banner_title">Hãy gọi phòng khám ngay</string>
+    <string name="epds_urgent_banner_body">Nếu bạn thấy không an toàn hoặc có nguy cơ gây hại cho bản thân, hãy gọi cấp cứu hoặc nhờ người thân ở bên cạnh ngay.</string>
+    <string name="epds_call">Gọi phòng khám</string>
+    <string name="epds_back">Quay lại theo dõi thai kỳ</string>
+    <string name="epds_no_phone">Chưa có số điện thoại phòng khám. Hãy gọi số cấp cứu hoặc nhờ người thân.</string>
+    <string name="epds_not_yours">Hồ sơ này không thuộc tài khoản của bạn.</string>
+</resources>

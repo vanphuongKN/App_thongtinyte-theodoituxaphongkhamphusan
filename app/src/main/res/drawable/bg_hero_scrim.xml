@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lớp phủ xanh teal để chữ trắng trên ảnh hero dễ đọc (đậm bên trái, nhạt bên phải) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="#1A087F78"
+        android:startColor="#CC087F78" />
+</shape>

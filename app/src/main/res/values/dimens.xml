@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_margin">20dp</dimen>
+    <dimen name="gap">12dp</dimen>
+    <dimen name="radius_card">20dp</dimen>
+    <dimen name="radius_button">28dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="icon_badge">44dp</dimen>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon từ Figma (users.svg). Màu đặt bằng app:tint / android:tint khi dùng. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <path
+        android:pathData="M17.3333 22.75V20.5833C17.3333 19.4341 16.8768 18.3319 16.0641 17.5192C15.2515 16.7065 14.1493 16.25 13 16.25H6.5C5.35073 16.25 4.24853 16.7065 3.43587 17.5192C2.62321 18.3319 2.16667 19.4341 2.16667 20.5833V22.75"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.75 11.9167C12.1432 11.9167 14.0833 9.97657 14.0833 7.58333C14.0833 5.1901 12.1432 3.25 9.75 3.25C7.35677 3.25 5.41667 5.1901 5.41667 7.58333C5.41667 9.97657 7.35677 11.9167 9.75 11.9167Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M23.8333 22.75V20.5833C23.8326 19.6232 23.5131 18.6905 22.9248 17.9317C22.3366 17.1728 21.513 16.6309 20.5833 16.3908"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M17.3333 3.39083C18.2655 3.62949 19.0916 4.17159 19.6816 4.93167C20.2716 5.69175 20.5918 6.62657 20.5918 7.58875C20.5918 8.55093 20.2716 9.48575 19.6816 10.2458C19.0916 11.0059 18.2655 11.548 17.3333 11.7867"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
