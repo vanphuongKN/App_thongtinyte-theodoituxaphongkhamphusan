@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một lần đo: ngày · tuổi thai | thanh | giá trị -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/mb_label"
+        style="@style/Text.Subtitle"
+        android:layout_width="96dp"
+        android:layout_height="wrap_content"
+        android:textSize="12sp" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/mb_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:max="100"
+        app:indicatorColor="@color/teal_primary"
+        app:trackColor="@color/teal_tint"
+        app:trackCornerRadius="4dp"
+        app:trackThickness="10dp" />
+
+    <TextView
+        android:id="@+id/mb_value"
+        style="@style/Text.Body"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textStyle="bold" />
+</LinearLayout>
