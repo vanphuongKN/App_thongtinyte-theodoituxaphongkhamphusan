@@ -124,7 +124,7 @@ class Bs09CompleteFragment : Fragment() {
         }
     }
 
-    private fun canComplete(d: CompletionData) = d.check.signedRecord && !d.check.draftPrescription
+    private fun canComplete(d: CompletionData) = d.check.signedRecord && !d.check.draftRecord && !d.check.draftPrescription
 
     private fun render(d: CompletionData) {
         b.appBar.setSubtitle(getString(R.string.bs09_subtitle, d.case.code))
@@ -132,7 +132,13 @@ class Bs09CompleteFragment : Fragment() {
             val r = ItemMenuRowBinding.inflate(layoutInflater, b.container, false)
             bindRow(r, RowItem(title, title, sub, icon, warn)); b.container.addView(r.root)
         }
-        row(getString(R.string.bs09_row_result), getString(if (d.check.signedRecord) R.string.bs09_result_signed else R.string.bs09_result_none), R.drawable.ic_file, warn = !d.check.signedRecord)
+        val recordReady = d.check.signedRecord && !d.check.draftRecord
+        val recordSub = when {
+            d.check.draftRecord -> "Đang có bản nháp điều chỉnh chưa xác nhận"
+            d.check.signedRecord -> getString(R.string.bs09_result_signed)
+            else -> getString(R.string.bs09_result_none)
+        }
+        row(getString(R.string.bs09_row_result), recordSub, R.drawable.ic_file, warn = !recordReady)
         row(
             getString(R.string.bs09_row_rx),
             getString(when { d.check.draftPrescription -> R.string.bs09_rx_draft; d.check.issuedPrescription -> R.string.bs09_rx_issued; else -> R.string.bs09_rx_none }),

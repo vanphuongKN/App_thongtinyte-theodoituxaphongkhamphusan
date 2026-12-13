@@ -86,6 +86,13 @@ class DonThuocRepository(private val nhatKy: NhatKyRepository = NhatKyRepository
             var draft = tx.query(
                 "SELECT MaDonThuoc FROM dbo.DonThuoc d JOIN dbo.BenhAn b ON b.MaBenhAn = d.MaBenhAn WHERE b.MaLichKham = ? AND d.TrangThai = 'DRAFT'", appointmentId
             ) { it.getString(1) }.firstOrNull()
+            if (draft != null && items.isEmpty()) {
+                // bỏ đơn nháp: xóa chi tiết nháp và chuyển trạng thái VOID (không xóa cứng DonThuoc)
+                replaceItems(tx, draft, emptyList())
+                tx.execute("UPDATE dbo.DonThuoc SET TrangThai = 'VOID' WHERE MaDonThuoc = ?", draft)
+                nhatKy.logIn(tx, doctorId, "DonThuoc", draft, "VOID_DRAFT")
+                return@transaction RxResult.Saved(Prescription("", appointmentId, 0, null, null, "NONE", null, emptyList()))
+            }
             if (draft == null) {
                 if (items.isEmpty()) return@transaction RxResult.Saved(Prescription("", appointmentId, 0, null, null, "NONE", null, emptyList()))
                 if (tx.query("SELECT COUNT(*) FROM dbo.DonThuoc d JOIN dbo.BenhAn b ON b.MaBenhAn = d.MaBenhAn WHERE b.MaLichKham = ? AND d.TrangThai = 'ISSUED'", appointmentId) { it.getInt(1) }.first() > 0)

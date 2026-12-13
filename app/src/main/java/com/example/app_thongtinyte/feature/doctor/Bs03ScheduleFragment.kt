@@ -115,5 +115,10 @@ class Bs03ScheduleFragment : Fragment() {
         else -> c.status?.label.orEmpty()
     }
 
+    override fun onResume() {
+        super.onResume()
+        vm.load()
+    }
+
     override fun onDestroyView() { _b = null; super.onDestroyView() }
 }
