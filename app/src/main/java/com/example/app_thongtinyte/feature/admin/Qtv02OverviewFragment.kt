@@ -38,7 +38,7 @@ class Qtv02OverviewFragment : Fragment() {
     private val b get() = _b!!
     private val host get() = requireActivity() as BaseRoleActivity
     private lateinit var ui: SectionBuilder
-    private var period = 2   // 0 hôm nay, 1 tuần này, 2 tháng này
+    private var period = 0   // 0 hôm nay, 1 tuần này, 2 tháng này
     private var selectedWeek = -1
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
@@ -48,7 +48,7 @@ class Qtv02OverviewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         ui = SectionBuilder(this, b.sections)
-        period = savedInstanceState?.getInt("period") ?: 2
+        period = savedInstanceState?.getInt("period") ?: 0
         b.header.bind(getString(R.string.ov_header_sub)) { showAccountSheet() }
         b.segment.setItems(listOf(getString(R.string.ov_p_today), getString(R.string.ov_p_week), getString(R.string.ov_p_month)), period)
         b.segment.onSelect = { i -> period = i; load() }
