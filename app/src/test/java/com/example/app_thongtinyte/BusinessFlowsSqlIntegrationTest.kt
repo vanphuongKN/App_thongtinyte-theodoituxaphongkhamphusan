@@ -14,7 +14,8 @@ import org.junit.Test
 import java.sql.Timestamp
 
 /**
- * Kiểm thử tích hợp toàn bộ 12 nhóm luồng nghiệp vụ trực tiếp với SQL Server (ClinicDb_PhuSanTuNhan).
+ * Kiểm thử tích hợp toàn bộ 13 nhóm luồng nghiệp vụ & biên lỗi trực tiếp với SQL Server (ClinicDb_PhuSanTuNhan).
+ * Thiết kế tự cô lập (idempotent): có thể chạy lặp lại nhiều lần mà không xung đột dữ liệu.
  * Chạy bằng: ./gradlew.bat :app:testDebugUnitTest --tests "*.BusinessFlowsSqlIntegrationTest"
  */
 class BusinessFlowsSqlIntegrationTest {
@@ -48,7 +49,36 @@ class BusinessFlowsSqlIntegrationTest {
     private val thongBao = ThongBaoRepository()
     private val nhatKy = NhatKyRepository()
 
-    private fun uniquePhone(): String = "0999" + (100000 + (System.nanoTime() % 899999)).toString()
+    private val seq = java.util.concurrent.atomic.AtomicInteger(0)
+
+    private fun uniqueSuffix(): String = "${seq.incrementAndGet()}_${System.nanoTime() % 100000}"
+
+    private fun uniquePhone(): String {
+        val n = ((System.nanoTime() / 1000 + seq.incrementAndGet() * 7919L) % 899999 + 899999) % 899999 + 100000
+        return "0999$n"
+    }
+
+    private suspend fun findFreeFutureDay(doctors: List<String>, startMonth: Int): Long {
+        var day = DateUtil.epochDay(2029, startMonth, 1)
+        repeat(180) {
+            if (doctors.all { lichLamViec.slotsOfDay(it, day).isEmpty() }) return day
+            day += 1
+        }
+        error("No free test day found in 2029 for $doctors")
+    }
+
+    private suspend fun findFreeSlotStartUtc(doctorId: String, minUtc: Long, maxUtc: Long, stepMs: Long = 10_000L): Long {
+        var t = (minUtc / 1000L) * 1000L
+        while (t <= maxUtc) {
+            val exists = DbHelper.queryOne(
+                "SELECT COUNT(*) FROM dbo.KhungGioKham WHERE MaBacSi = ? AND ThoiDiemBatDau = ?",
+                doctorId, Timestamp(t)
+            ) { it.getInt(1) } ?: 0
+            if (exists == 0) return t
+            t += stepMs
+        }
+        error("No free slot start time found for $doctorId between $minUtc and $maxUtc")
+    }
 
     // =========================================================================
     // FLOW 1: SQL Connection, Views & Permission Boundaries (antam_app)
@@ -91,10 +121,14 @@ class BusinessFlowsSqlIntegrationTest {
         assertTrue(auth.login("0903000001", "123456", setOf(Role.RECEPTION)) is LoginResult.Success)
         assertTrue(auth.login("0902000001", "123456", setOf(Role.DOCTOR)) is LoginResult.Success)
         assertTrue(auth.login("0901234567", "123456", setOf(Role.ADMIN)) is LoginResult.Success)
-        // Wrong password / role / locked / inactive
+        // Wrong password / role / inactive walk-in (self-contained locked-account test is also verified below)
         assertTrue(auth.login("0905000025", "wrong", Role.values().toSet()) is LoginResult.WrongCredentials)
         assertTrue(auth.login("0905000025", "123456", setOf(Role.ADMIN)) is LoginResult.WrongRole)
-        assertTrue(auth.login("0903000003", "123456", Role.values().toSet()) is LoginResult.Locked)
+        // Create & lock a dedicated test staff account so test doesn't break if user unlocked sample LT003
+        val lockedPhone = uniquePhone()
+        val lockedStaff = (quanTri.createStaff("AD001", "RECEPTION", "UT Khoa Test", lockedPhone, null, null) as AdminResult.Done).extra!!.split("|")
+        assertTrue(quanTri.setAccountStatus("AD001", lockedStaff[0], true, "UT Khoa kiem thu") is AdminResult.Done)
+        assertTrue(auth.login(lockedPhone, lockedStaff[1], Role.values().toSet()) is LoginResult.Locked)
         assertTrue(auth.login("0905000028", "123456", Role.values().toSet()) is LoginResult.WrongCredentials)
 
         // Self-register flow (BN02)
@@ -137,7 +171,14 @@ class BusinessFlowsSqlIntegrationTest {
     // =========================================================================
     @Test
     fun flow03_to_10_full_clinical_and_billing_lifecycle() = runBlocking {
-        // 1) Create fresh test patient + pregnancy profile
+        val (patientId, profileId) = stepCreatePatientProfileAndAssign()
+        stepFutureSlotsBookingRescheduleAndLock(patientId, profileId)
+        val todayApptId = stepTodayCheckInExamBenhAnRxAndComplete(patientId, profileId)
+        stepPatientResultsTrackingEpdsTaskAndMoc(patientId, profileId)
+        stepPaymentRefundAndCloseProfile(patientId, profileId, todayApptId)
+    }
+
+    private suspend fun stepCreatePatientProfileAndAssign(): Pair<String, String> {
         val phone = uniquePhone()
         val created = quay.createWalkIn("LT001", "UT Me Bau Full", DateUtil.epochDay(1995, 3, 20), phone, "Da Nang") as WalkInResult.Created
         val patientId = created.patient.id
@@ -179,9 +220,11 @@ class BusinessFlowsSqlIntegrationTest {
         assertTrue(hoSoBs.open("BS001", profileId) is ProfileAccess.Allowed)
         assertEquals(ProfileAccess.Denied, hoSoBs.open("BS002", profileId))
         assertEquals(ChangeResult.Success, hoSoBs.confirmGestation("BS001", profileId, lmp, null, "Sieu am tuan 12", "UT Xac nhan tuoi thai"))
+        return patientId to profileId
+    }
 
-        // 2) Generate future slots + book + anti-double-book + reschedule + cancel
-        val futureDay = DateUtil.epochDay(2029, 6, 15)
+    private suspend fun stepFutureSlotsBookingRescheduleAndLock(patientId: String, profileId: String) {
+        val futureDay = findFreeFutureDay(listOf("BS001"), startMonth = 6)
         val gen = lichLamViec.generate("AD001", "BS001", futureDay, 8 * 60, 10 * 60, 30)
         assertTrue("Generate slots must succeed: $gen", gen is GenerateResult.Done && gen.created == 4)
         val futureSlots = lichLamViec.slotsOfDay("BS001", futureDay)
@@ -220,35 +263,41 @@ class BusinessFlowsSqlIntegrationTest {
 
         // Patient cancels future appointment -> releases slot
         assertEquals(ChangeResult.Success, lichKham.cancel(patientId, apptId1, "UT Huy lich thu"))
+    }
 
-        // 3) Create TODAY slot so we can test Check-in -> Queue -> Priority -> Exam -> BenhAn -> Metrics -> Rx -> Complete -> Payment -> Refund!
+    private suspend fun stepTodayCheckInExamBenhAnRxAndComplete(patientId: String, profileId: String): String {
         val today = DateUtil.todayVn()
         val nowVnMin = ((System.currentTimeMillis() + 7 * 3_600_000L) % 86_400_000L / 60_000L).toInt()
-        val todayStartMin = ((nowVnMin + 130).coerceAtMost(23 * 60 + 20) / 10) * 10
+        val existingTodayStarts = lichLamViec.slotsOfDay("BS001", today).map { it.startUtc }.toSet()
+        var candidateMin = ((nowVnMin + 130) / 10) * 10
+        while (candidateMin <= 23 * 60 + 20) {
+            val candUtc = TimeUtil.startOfTodayVn() + candidateMin * 60_000L
+            if (candUtc !in existingTodayStarts) break
+            candidateMin += 1
+        }
         val useSlotStartUtc: Long
         val todaySlotId: String
-        if (nowVnMin + 130 <= 23 * 60 + 20) {
-            // Today still has time >= 2h ahead
-            val gToday = lichLamViec.generate("AD001", "BS001", today, todayStartMin, todayStartMin + 30, 30)
-            assertTrue("Generate today slot: $gToday", gToday is GenerateResult.Done)
-            val s = lichLamViec.slotsOfDay("BS001", today).last()
+        if (candidateMin <= 23 * 60 + 20) {
+            val gToday = lichLamViec.generate("AD001", "BS001", today, candidateMin, candidateMin + 30, 30)
+            assertTrue("Generate today slot: $gToday", gToday is GenerateResult.Done && gToday.created == 1)
+            val expectedUtc = TimeUtil.startOfTodayVn() + candidateMin * 60_000L
+            val s = lichLamViec.slotsOfDay("BS001", today).first { it.startUtc == expectedUtc }
             todaySlotId = s.id; useSlotStartUtc = s.startUtc
         } else {
-            // Late night (after 21:30 VN): create a slot today at 23:00 via direct INSERT for testing check-in
-            todaySlotId = "KG-UT-TODAY-" + (System.nanoTime() % 100000)
-            useSlotStartUtc = today * 86_400_000L - 7 * 3_600_000L + 23 * 3_600_000L
+            todaySlotId = "KG-UT-TODAY-" + uniqueSuffix()
+            val baseLate = TimeUtil.startOfTodayVn() + 23 * 3_600_000L
+            useSlotStartUtc = findFreeSlotStartUtc("BS001", baseLate, baseLate + 29 * 60_000L)
             DbHelper.execute(
                 "INSERT dbo.KhungGioKham (MaKhungGio, MaBacSi, ThoiDiemBatDau, ThoiDiemKetThuc, MaNguoiTao) VALUES (?,?,?,?,?)",
                 todaySlotId, "BS001", Timestamp(useSlotStartUtc), Timestamp(useSlotStartUtc + 30 * 60_000L), "AD001"
             )
         }
 
-        // Book today's slot (if >= minBookingHours, use repo.book; else direct insert to test check-in)
         val rules = cauHinh.bookingRules()
         val todayApptId: String = if (useSlotStartUtc >= System.currentTimeMillis() + rules.minBookingHours * 3_600_000L) {
             (lichKham.book(patientId, profileId, todaySlotId, "DV001", "UT-Kham hom nay", actorId = "LT001", channel = "COUNTER") as BookingResult.Success).appointmentId
         } else {
-            val id = "LK-UT-" + (System.nanoTime() % 100000)
+            val id = "LK-UT-" + uniqueSuffix()
             DbHelper.execute(
                 "INSERT dbo.LichKham (MaLichKham, MaHoSoThaiKy, MaKhungGio, MaBacSi, MaDichVu, LyDo, DonGiaLucDat, TrangThai, ChiemCho, MaNguoiTao, KenhDat) VALUES (?,?,?,?,?,?,300000,'BOOKED',1,'LT001','COUNTER')",
                 id, profileId, todaySlotId, "BS001", "DV001", "UT-Kham hom nay"
@@ -304,13 +353,12 @@ class BusinessFlowsSqlIntegrationTest {
         val rxItem1 = RxItem(m0.id, m0.name, m0.strength, m0.form, m0.unit, "1 vien", "Uong", "Sau an sang", 14.0, today, today + 13, 2)
         assertTrue(donThuoc.saveDraft("BS001", todayApptId, listOf(rxItem1)) is RxResult.Saved)
         assertTrue("Complete with draft Rx must be blocked", khamBenh.completeExam("BS001", todayApptId) is CompleteResult.NotAllowed)
-        // Now discard draft by saving empty items! (Tests DonThuocRepository empty-draft bug!)
         val discarded = donThuoc.saveDraft("BS001", todayApptId, emptyList())
         assertTrue("Discarding draft Rx must succeed: $discarded", discarded is RxResult.Saved)
         val chkAfterDiscard = khamBenh.completionCheck("BS001", todayApptId)!!
         assertFalse("After discarding draft Rx, draftPrescription MUST be false (tests deadlock bug!)", chkAfterDiscard.draftPrescription)
 
-        // Now create real Rx -> issue v1 -> adjust -> issue v2
+        // Create real Rx -> issue v1 -> adjust -> issue v2
         assertTrue(donThuoc.saveDraft("BS001", todayApptId, listOf(rxItem1)) is RxResult.Saved)
         assertTrue(donThuoc.issue("BS001", todayApptId) is RxResult.Saved)
         assertTrue(donThuoc.startAdjustment("BS001", todayApptId, "UT Tang lieu") is RxResult.Saved)
@@ -325,8 +373,11 @@ class BusinessFlowsSqlIntegrationTest {
             "SELECT TOP 1 MucUuTienCu FROM dbo.LichSuHangDoi WHERE MaLuotCho = ? AND TrangThaiMoi = 'DONE' ORDER BY ThoiDiemThayDoi DESC", qEntry.id
         ) { it.getInt(1) }
         assertEquals("LichSuHangDoi on DONE must preserve queue priority", 1, doneHistPriority)
+        return todayApptId
+    }
 
-        // 4) Patient results, Rx reminders (DELETE on NhacUongThuoc), Tracking metrics, EPDS, CareTask, MocHen
+    private suspend fun stepPatientResultsTrackingEpdsTaskAndMoc(patientId: String, profileId: String) {
+        val today = DateUtil.todayVn()
         val pResults = ketQuaBn.results(patientId, profileId)
         assertEquals(1, pResults.results.size)
         assertEquals(1, pResults.results[0].files.size)
@@ -360,8 +411,9 @@ class BusinessFlowsSqlIntegrationTest {
         val mocAdded = mocHen.add("BS001", MocHenRepository.Role.DOCTOR, profileId, MocKind.ULTRASOUND, "UT-Sieu am 4D", today + 5, "UT Nho an sang") as MocResult.Done
         assertTrue(mocHen.setReminder(patientId, MocHenRepository.Role.PATIENT, mocAdded.moc.id, false))
         assertTrue(mocHen.setStatus(patientId, MocHenRepository.Role.PATIENT, mocAdded.moc.id, "DONE") is MocResult.Done)
+    }
 
-        // 5) Payment (VNPAY Simulated: idempotency, bad signature, bad amount, valid pay, replay)
+    private suspend fun stepPaymentRefundAndCloseProfile(patientId: String, profileId: String, todayApptId: String) {
         val inv = thanhToan.forAppointment(todayApptId)!!
         assertFalse(inv.paid)
         val start1 = thanhToan.startVnPay(patientId, inv.id) as PayStart.Ready
@@ -374,38 +426,28 @@ class BusinessFlowsSqlIntegrationTest {
             "vnp_Amount" to (inv.amount * 100).toString(), "vnp_ResponseCode" to "00",
             "vnp_TransactionStatus" to "00", "vnp_TransactionNo" to "UTSIM" + (System.nanoTime() % 9999999)
         )
-        // Bad signature -> Rejected
         assertTrue(thanhToan.handleVnPayReturn(patientId, baseParams + ("vnp_SecureHash" to "deadbeef")) is PayOutcome.Rejected)
-        // Wrong amount -> Rejected
         val wrongAmt = baseParams + ("vnp_Amount" to "100")
         assertTrue(thanhToan.handleVnPayReturn(patientId, wrongAmt + ("vnp_SecureHash" to VnPay.sign(cfg, wrongAmt))) is PayOutcome.Rejected)
-        // Valid signature -> Paid
         val signedParams = baseParams + ("vnp_SecureHash" to VnPay.sign(cfg, baseParams))
         assertTrue("Valid VNPAY return must succeed", thanhToan.handleVnPayReturn(patientId, signedParams) is PayOutcome.Paid)
-        // Replay -> AlreadyProcessed
         assertEquals(PayOutcome.AlreadyProcessed, thanhToan.handleVnPayReturn(patientId, signedParams))
-        // Cash on already-paid invoice -> AlreadyProcessed
         assertEquals(PayOutcome.AlreadyProcessed, thanhToan.recordCash("LT001", inv.id))
 
-        // 6) Refund 4-step workflow (BN13 -> LT10 reconcile -> QTV09 approve -> LT10 execute)
+        // Refund 4-step workflow (BN13 -> LT10 reconcile -> QTV09 approve -> LT10 execute)
         val refundable = hoanPhi.refundableForApp(patientId, 7)
         assertTrue("Paid VNPAY within 7 days must appear in refundableForApp", refundable.any { it.paymentId == start1.txn.id })
         val reqRes = hoanPhi.requestFull(patientId, start1.txn.id, "UT Xin hoan phi thu", 7)
         assertTrue("requestFull must succeed: $reqRes", reqRes is HoanPhiRepository.Result.Done)
         val refundId = (reqRes as HoanPhiRepository.Result.Done).id
 
-        // Admin approve BEFORE reconcile MUST be blocked
         assertTrue("Approve before reconcile must fail", hoanPhi.approve("AD001", refundId, "OK") is HoanPhiRepository.Result.NotAllowed)
-        // Reception reconciles
         assertTrue(hoanPhi.reconcile("LT001", refundId, "UT Khop giao dich VNPAY") is HoanPhiRepository.Result.Done)
-        // Admin approves
         assertTrue(hoanPhi.approve("AD001", refundId, "UT Dong y hoan") is HoanPhiRepository.Result.Done)
-        // Reception executes refund
         assertTrue(hoanPhi.execute("LT001", refundId, "") is HoanPhiRepository.Result.Done)
-        // Invoice now shows refunded = true
         assertTrue(thanhToan.forAppointment(todayApptId)!!.refunded)
 
-        // 7) Close pregnancy profile (no active appointments left) -> patient can create a new one!
+        // Close pregnancy profile (no active appointments left) -> patient can create a new one!
         assertEquals(ChangeResult.Success, hoSoBs.closeProfile("BS001", profileId, "UT Da sinh em be khoe manh"))
         val newProfileId = hoSoBn.create(patientId, "UT-Thai ky 2", DateUtil.todayVn() - 30, null, null, null)
         assertNotEquals(profileId, newProfileId)
@@ -513,5 +555,117 @@ class BusinessFlowsSqlIntegrationTest {
         assertTrue("Audit log must have entries", quanTri.audit("", 50).isNotEmpty())
         assertTrue("Staff list must return entries", taiKhoan.listStaff("").isNotEmpty())
         assertTrue("Notifications for BN025 must return entries", thongBao.listForUser("BN025").isNotEmpty())
+    }
+
+    // =========================================================================
+    // FLOW 13: Every Remaining Operation & Edge Case (No-Show, Staff Cancel,
+    // Cash Collect, Stale Close, Refund Cancel/Reject, Ticket Cancel, Overlap,
+    // Moc Cancel, Notifications Read/Dedup, Audit)
+    // =========================================================================
+    @Test
+    fun flow13_remaining_operations_and_edge_cases() = runBlocking {
+        // Fresh test patient + profile
+        val phone = uniquePhone()
+        val created = quay.createWalkIn("LT001", "UT Edge Cases", DateUtil.epochDay(1997, 8, 15), phone, "Da Nang") as WalkInResult.Created
+        val patientId = created.patient.id
+        val linkCode = quay.createLinkCode("LT001", patientId)!!
+        assertEquals(AuthStep.Done, xacThuc.claimLink(phone, linkCode, "ut_$phone@example.com", "123456"))
+        val profileId = hoSoBn.create(patientId, "UT-Edge Profile", DateUtil.todayVn() - 100, null, null, null)
+        assertTrue(quanTri.assign("AD001", profileId, "BS001", "UT Assign edge") is AdminResult.Done)
+
+        // 1) Overlap detection (two doctors at same time) & Staff cancel
+        val futureDay = findFreeFutureDay(listOf("BS001", "BS002"), startMonth = 8)
+        assertTrue(lichLamViec.generate("AD001", "BS001", futureDay, 8 * 60, 9 * 60, 30) is GenerateResult.Done)
+        assertTrue(lichLamViec.generate("AD001", "BS002", futureDay, 8 * 60, 9 * 60, 30) is GenerateResult.Done)
+        val bs1Slots = lichLamViec.slotsOfDay("BS001", futureDay)
+        val bs2Slots = lichLamViec.slotsOfDay("BS002", futureDay)
+        val b1 = lichKham.book(patientId, profileId, bs1Slots[0].id, "DV001", "UT-Edge 1") as BookingResult.Success
+        val overlap = lichKham.book(patientId, profileId, bs2Slots[0].id, "DV001", "UT-Overlap")
+        assertTrue("Booking overlapping time with another doctor must be blocked: $overlap", overlap is BookingResult.NotAllowed)
+        // Staff cancel
+        assertEquals(ChangeResult.Success, quay.cancel("LT001", b1.appointmentId, "UT Le tan huy"))
+        // Now BS002 slot at that time is bookable since b1 was cancelled
+        val b2 = lichKham.book(patientId, profileId, bs2Slots[0].id, "DV001", "UT-AfterCancel") as BookingResult.Success
+        assertEquals(ChangeResult.Success, quay.cancel("LT001", b2.appointmentId, "UT Don sach"))
+
+        // 2) Staff markNoShow on an overdue BOOKED appointment today
+        val today = DateUtil.todayVn()
+        val pastSlotId = "KG-UT-NS-" + uniqueSuffix()
+        val pastMaxUtc = (System.currentTimeMillis() - 60_000L).coerceAtLeast(TimeUtil.startOfTodayVn() + 60_000L)
+        val pastStart = findFreeSlotStartUtc("BS001", TimeUtil.startOfTodayVn() + 60_000L, pastMaxUtc)
+        DbHelper.execute(
+            "INSERT dbo.KhungGioKham (MaKhungGio, MaBacSi, ThoiDiemBatDau, ThoiDiemKetThuc, MaNguoiTao) VALUES (?,?,?,?,?)",
+            pastSlotId, "BS001", Timestamp(pastStart), Timestamp(pastStart + 30 * 60_000L), "AD001"
+        )
+        val nsApptId = "LK-UT-NS-" + uniqueSuffix()
+        DbHelper.execute(
+            "INSERT dbo.LichKham (MaLichKham, MaHoSoThaiKy, MaKhungGio, MaBacSi, MaDichVu, LyDo, DonGiaLucDat, TrangThai, ChiemCho, MaNguoiTao, KenhDat) VALUES (?,?,?,?,?,?,300000,'BOOKED',1,'LT001','COUNTER')",
+            nsApptId, profileId, pastSlotId, "BS001", "DV001", "UT-NoShow"
+        )
+        assertEquals(ChangeResult.Success, quay.markNoShow("LT001", nsApptId, "UT Khach khong den"))
+
+        // 3) Cash payment on fresh unpaid invoice + stale VNPAY close + Refund cancel & reject
+        val cashSlotId = "KG-UT-CS-" + uniqueSuffix()
+        val cashStart = findFreeSlotStartUtc("BS001", pastStart + 10_000L, TimeUtil.startOfTodayVn() + 23 * 3_600_000L)
+        DbHelper.execute(
+            "INSERT dbo.KhungGioKham (MaKhungGio, MaBacSi, ThoiDiemBatDau, ThoiDiemKetThuc, MaNguoiTao) VALUES (?,?,?,?,?)",
+            cashSlotId, "BS001", Timestamp(cashStart), Timestamp(cashStart + 30 * 60_000L), "AD001"
+        )
+        val cashApptId = "LK-UT-CS-" + uniqueSuffix()
+        DbHelper.execute(
+            "INSERT dbo.LichKham (MaLichKham, MaHoSoThaiKy, MaKhungGio, MaBacSi, MaDichVu, LyDo, DonGiaLucDat, TrangThai, ChiemCho, MaNguoiTao, KenhDat) VALUES (?,?,?,?,?,?,300000,'BOOKED',1,'LT001','COUNTER')",
+            cashApptId, profileId, cashSlotId, "BS001", "DV001", "UT-CashTest"
+        )
+        assertTrue(tiepNhan.checkIn("LT001", cashApptId) is CheckInResult.Success)
+        assertEquals(StartResult.Started, khamBenh.startExam("BS001", cashApptId))
+        assertTrue(benhAn.saveDraft("BS001", cashApptId, "UT", "UT", "UT Ket luan", "UT", null) is RecordResult.Saved)
+        assertTrue(benhAn.sign("BS001", cashApptId) is RecordResult.Saved)
+        assertTrue(khamBenh.completeExam("BS001", cashApptId) is CompleteResult.Done)
+        val inv = thanhToan.forAppointment(cashApptId)!!
+
+        // Start pending VNPAY -> fresh pending cannot be closed as stale -> backdate >16m -> closeStale succeeds!
+        val pending = thanhToan.startVnPay(patientId, inv.id) as PayStart.Ready
+        assertTrue("Fresh pending (<15m) must NOT be closed as stale", thanhToan.closeStale("LT001", pending.txn.id, "UT") is ChangeResult.NotAllowed)
+        DbHelper.execute("UPDATE dbo.ThanhToan SET ThoiDiemTao = DATEADD(MINUTE, -20, SYSUTCDATETIME()) WHERE MaThanhToan = ?", pending.txn.id)
+        assertEquals(ChangeResult.Success, thanhToan.closeStale("LT001", pending.txn.id, "UT Giao dich treo qua 15 phut"))
+
+        // Now record CASH payment -> Paid -> repeat returns AlreadyProcessed
+        assertTrue("recordCash on unpaid invoice must succeed", thanhToan.recordCash("LT001", inv.id) is PayOutcome.Paid)
+        assertEquals(PayOutcome.AlreadyProcessed, thanhToan.recordCash("LT001", inv.id))
+        val cashPayId = thanhToan.forAppointment(cashApptId)!!.txns.first { it.status == "SUCCEEDED" }.id
+
+        // Refund: patient creates -> cancels own REQUESTED -> creates again -> admin rejects with reason
+        val r1 = hoanPhi.request(patientId, cashPayId, 100000, "UT Xin hoan roi huy") as HoanPhiRepository.Result.Done
+        assertTrue(hoanPhi.cancel(patientId, r1.id) is HoanPhiRepository.Result.Done)
+        val r2 = hoanPhi.request(patientId, cashPayId, 100000, "UT Xin hoan bi tu choi") as HoanPhiRepository.Result.Done
+        assertTrue("Reject without reason must fail", hoanPhi.reject("AD001", r2.id, "") is HoanPhiRepository.Result.NotAllowed)
+        assertTrue(hoanPhi.reject("AD001", r2.id, "UT Khong du dieu kien hoan") is HoanPhiRepository.Result.Done)
+
+        // 4) Ticket cancel + Doctor requestInfo blocked after unassignment
+        val t1 = yeuCau.create(patientId, profileId, "Khác", "UT-Huy YC", "UT Noi dung") as TicketResult.Done
+        assertTrue(yeuCau.cancel(patientId, t1.id) is TicketResult.Done)
+        val t2 = yeuCau.create(patientId, profileId, "Triệu chứng", "UT-Test Unassign", "UT Hoi BS") as TicketResult.Done
+        assertTrue(yeuCau.routeToDoctor("LT001", t2.id) is TicketResult.Done)
+        Thread.sleep(1100)
+        assertTrue(quanTri.assign("AD001", profileId, "BS002", "UT Chuyen BS khac") is AdminResult.Done)
+        val oldDocReq = yeuCau.requestInfo("BS001", t2.id, "UT BS cu thu gui", asDoctor = true)
+        assertTrue("Unassigned doctor must be blocked from requestInfo: $oldDocReq", oldDocReq is TicketResult.NotAllowed)
+
+        // 5) MocHen cancel
+        val moc = mocHen.add(patientId, MocHenRepository.Role.PATIENT, profileId, MocKind.LAB, "UT-XN Huy", today + 4, null) as MocResult.Done
+        assertTrue(mocHen.setStatus(patientId, MocHenRepository.Role.PATIENT, moc.moc.id, "CANCELLED") is MocResult.Done)
+
+        // 6) ThongBao dedup, unreadCount, markRead, markAllRead + NhatKy.log & recent
+        val dedup = "UT-TB-" + System.nanoTime()
+        assertTrue(thongBao.create(patientId, com.example.app_thongtinyte.core.model.ThongBaoType.SYSTEM, "UT Tieu de", "UT Noi dung", dedup))
+        assertFalse("Duplicate KhoaChongTrung must return false", thongBao.create(patientId, com.example.app_thongtinyte.core.model.ThongBaoType.SYSTEM, "UT Tieu de", "UT Noi dung", dedup))
+        assertTrue(thongBao.unreadCount(patientId) > 0)
+        val firstNotice = thongBao.listForUser(patientId).first()
+        assertTrue(thongBao.markRead(firstNotice.id, patientId))
+        thongBao.markAllRead(patientId)
+        assertEquals(0, thongBao.unreadCount(patientId))
+
+        nhatKy.log("AD001", "UT_TEST", "UT-1", "PING_TEST", reason = "UT Kiem tra")
+        assertTrue(nhatKy.recent(20, "UT_TEST").isNotEmpty())
     }
 }
