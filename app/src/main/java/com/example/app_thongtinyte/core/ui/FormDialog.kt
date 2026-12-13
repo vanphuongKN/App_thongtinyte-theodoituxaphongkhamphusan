@@ -7,7 +7,7 @@ import com.example.app_thongtinyte.R
 
 /** Một ô nhập của [formDialog]. */
 data class FormField(@StringRes val hint: Int, val initial: String = "", val kind: Kind = Kind.TEXT, val required: Boolean = true) {
-    enum class Kind { TEXT, MULTILINE, NUMBER, PHONE, EMAIL }
+    enum class Kind { TEXT, MULTILINE, NUMBER, PHONE, EMAIL, PASSWORD }
 }
 
 /** Bảng nhập nhiều ô (giao diện bảng trượt đồng bộ với app); kiểm tra ô bắt buộc ngay trên bảng. */

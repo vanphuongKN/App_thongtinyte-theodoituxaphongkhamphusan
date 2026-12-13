@@ -48,7 +48,7 @@ class Bn02AuthFragment : PageFragment<Unit>() {
     }
 
     private fun register() {
-        formDialog(R.string.bn02_register, listOf(FormField(R.string.bn02_f_email, kind = FormField.Kind.EMAIL), FormField(R.string.bn02_f_name), FormField(R.string.bn02_f_phone, kind = FormField.Kind.PHONE), FormField(R.string.bn02_f_password)), R.string.bn02_next) { v ->
+        formDialog(R.string.bn02_register, listOf(FormField(R.string.bn02_f_email, kind = FormField.Kind.EMAIL), FormField(R.string.bn02_f_name), FormField(R.string.bn02_f_phone, kind = FormField.Kind.PHONE), FormField(R.string.bn02_f_password, kind = FormField.Kind.PASSWORD)), R.string.bn02_next) { v ->
             launch({ XacThucRepository().startRegister(v[0], v[1], v[2], v[3]) }) { st ->
                 when (st) {
                     is AuthStep.CodeIssued -> showCode(st.code) { enterCode(R.string.bn02_register) { code -> XacThucRepository().verifyRegister(v[2], code) } }
@@ -64,7 +64,7 @@ class Bn02AuthFragment : PageFragment<Unit>() {
             launch({ XacThucRepository().startRecover(v[0]) }) { st ->
                 when (st) {
                     is AuthStep.CodeIssued -> showCode(st.code) {
-                        formDialog(R.string.bn02_recover, listOf(FormField(R.string.bn02_f_code, kind = FormField.Kind.NUMBER), FormField(R.string.bn02_f_new_password)), R.string.bn02_confirm) { w ->
+                        formDialog(R.string.bn02_recover, listOf(FormField(R.string.bn02_f_code, kind = FormField.Kind.NUMBER), FormField(R.string.bn02_f_new_password, kind = FormField.Kind.PASSWORD)), R.string.bn02_confirm) { w ->
                             launch({ XacThucRepository().finishRecover(v[0], w[0], w[1]) }) { r -> finish(r, R.string.bn02_recovered) }
                         }
                     }
@@ -76,7 +76,7 @@ class Bn02AuthFragment : PageFragment<Unit>() {
     }
 
     private fun link() {
-        formDialog(R.string.bn02_link, listOf(FormField(R.string.bn02_f_phone, kind = FormField.Kind.PHONE), FormField(R.string.bn02_f_code, kind = FormField.Kind.NUMBER), FormField(R.string.bn02_f_email, kind = FormField.Kind.EMAIL, required = false), FormField(R.string.bn02_f_new_password)), R.string.bn02_confirm) { v ->
+        formDialog(R.string.bn02_link, listOf(FormField(R.string.bn02_f_phone, kind = FormField.Kind.PHONE), FormField(R.string.bn02_f_code, kind = FormField.Kind.NUMBER), FormField(R.string.bn02_f_email, kind = FormField.Kind.EMAIL, required = false), FormField(R.string.bn02_f_new_password, kind = FormField.Kind.PASSWORD)), R.string.bn02_confirm) { v ->
             launch({ XacThucRepository().claimLink(v[0], v[1], v[2].ifEmpty { null }, v[3]) }) { r -> finish(r, R.string.bn02_linked) }
         }
     }
