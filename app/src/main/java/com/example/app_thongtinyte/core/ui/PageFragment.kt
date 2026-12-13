@@ -52,7 +52,8 @@ class PageScope(private val f: PageFragment<*>, private val b: FragmentDoctorPag
 
     fun row(title: String, sub: String, @DrawableRes icon: Int = R.drawable.ic_info, warn: Boolean = false, chip: String? = null, onClick: (() -> Unit)? = null) {
         val r = ItemMenuRowBinding.inflate(f.layoutInflater, b.container, false)
-        bindRow(r, RowItem(title, title, sub, icon, warn, chip))
+        val displayTitle = if (onClick != null && chip == null) title.trimEnd().removeSuffix("›").trimEnd() else title
+        bindRow(r, RowItem(title, displayTitle, sub, icon, warn, chip))
         // hàng chỉ để xem: bấm vào hiện bảng thông tin đầy đủ (không để bấm mà không thấy gì)
         val action = onClick ?: { if (sub.isNotBlank()) f.infoSheet(title, sub, icon) }
         r.root.setOnClickListener { action() }

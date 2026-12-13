@@ -63,17 +63,29 @@ class ThanhToanRepository(
         JOIN dbo.NguoiDung nd ON nd.MaNguoiDung = hs.MaBenhNhan JOIN dbo.DichVu dv ON dv.MaDichVu = l.MaDichVu
     """
 
-    private suspend fun txns(invoiceId: String): List<PaymentTxn> = DbHelper.query(
-        "SELECT MaThanhToan, KenhThanhToan, SoTien, TrangThai, ThoiDiemTao, ThoiDiemThanhToan, LyDoThatBai FROM dbo.ThanhToan WHERE MaHoaDon = ? ORDER BY ThoiDiemTao DESC, MaThanhToan", invoiceId
-    ) { PaymentTxn(it.getString(1), it.getString(2), it.getBigDecimal(3).toLong(), it.getString(4), it.getUtcMillis("ThoiDiemTao") ?: 0L, it.getUtcMillis("ThoiDiemThanhToan"), it.getString(7)) }
-
-    /** Hoàn phí là hoàn toàn bộ: có khoản hoàn SUCCEEDED trên giao dịch của hóa đơn thì hóa đơn là "Đã hoàn". */
-    private suspend fun refunded(invoiceId: String): Boolean = DbHelper.query(
-        "SELECT TOP 1 1 FROM dbo.YeuCauHoanPhi r JOIN dbo.ThanhToan t ON t.MaThanhToan = r.MaThanhToan WHERE t.MaHoaDon = ? AND r.TrangThai = 'SUCCEEDED'", invoiceId
-    ) { it.getInt(1) }.isNotEmpty()
-
-    private suspend fun build(rows: List<Array<Any?>>): List<InvoiceView> = rows.map { r ->
-        InvoiceView(r[0] as String, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as String, (r[6] as BigDecimal).toLong(), r[7] as String, r[8] as Long, txns(r[0] as String), refunded(r[0] as String))
+    private suspend fun build(rows: List<Array<Any?>>): List<InvoiceView> {
+        if (rows.isEmpty()) return emptyList()
+        val ids = rows.map { it[0] as String }
+        val ph = ids.joinToString(",") { "?" }
+        val args = ids.toTypedArray<Any?>()
+        val txnsByInv = HashMap<String, MutableList<PaymentTxn>>()
+        DbHelper.query(
+            "SELECT MaHoaDon, MaThanhToan, KenhThanhToan, SoTien, TrangThai, ThoiDiemTao, ThoiDiemThanhToan, LyDoThatBai FROM dbo.ThanhToan WHERE MaHoaDon IN ($ph) ORDER BY ThoiDiemTao DESC, MaThanhToan",
+            *args
+        ) {
+            val invId = it.getString(1)
+            txnsByInv.getOrPut(invId) { mutableListOf() }.add(
+                PaymentTxn(it.getString(2), it.getString(3), it.getBigDecimal(4).toLong(), it.getString(5), it.getUtcMillis("ThoiDiemTao") ?: 0L, it.getUtcMillis("ThoiDiemThanhToan"), it.getString(8))
+            )
+        }
+        val refundedIds = DbHelper.query(
+            "SELECT DISTINCT t.MaHoaDon FROM dbo.YeuCauHoanPhi r JOIN dbo.ThanhToan t ON t.MaThanhToan = r.MaThanhToan WHERE t.MaHoaDon IN ($ph) AND r.TrangThai = 'SUCCEEDED'",
+            *args
+        ) { it.getString(1) }.toHashSet()
+        return rows.map { r ->
+            val id = r[0] as String
+            InvoiceView(id, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as String, (r[6] as BigDecimal).toLong(), r[7] as String, r[8] as Long, txnsByInv[id].orEmpty(), id in refundedIds)
+        }
     }
 
     private fun java.sql.ResultSet.row(): Array<Any?> = arrayOf(getString(1), getString(2), getString(3), getString(4), getString(5), getString(6), getBigDecimal(7), getString(8), getUtcMillis("ThoiDiemTao") ?: 0L)

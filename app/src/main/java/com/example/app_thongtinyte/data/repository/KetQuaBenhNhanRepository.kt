@@ -36,7 +36,7 @@ data class PatientRx(
     val id: String, val appointmentId: String, val version: Int, val issuedUtc: Long?, val doctorName: String,
     val adjustReason: String?, val items: List<PatientRxItem>,
 ) {
-    val code: String get() = "DT" + id.takeLast(5)
+    val code: String get() = if (id.startsWith("DT-")) "DT-" + id.removePrefix("DT-").takeLast(5) else "DT" + id.takeLast(5)
     fun isCurrent(today: Long) = items.any { it.endDay >= today }
 }
 

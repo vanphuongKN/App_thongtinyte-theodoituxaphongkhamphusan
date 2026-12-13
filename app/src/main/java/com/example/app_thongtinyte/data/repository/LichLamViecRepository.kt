@@ -27,6 +27,23 @@ class LichLamViecRepository(
     private val nhatKy: NhatKyRepository = NhatKyRepository(),
     private val thongBao: ThongBaoRepository = ThongBaoRepository(),
 ) {
+    /** Đếm nhanh số khung giờ đang mở theo từng (MaBacSi, epochDay VN) trong [days] ngày từ [startDayEpoch] bằng 1 truy vấn. */
+    suspend fun openSlotCounts(startDayEpoch: Long, days: Int): Map<Pair<String, Long>, Int> {
+        val from = dayStartUtc(startDayEpoch)
+        val to = from + days * 86_400_000L
+        val out = HashMap<Pair<String, Long>, Int>()
+        DbHelper.query(
+            """SELECT MaBacSi, DATEDIFF(DAY, '1970-01-01', CONVERT(DATE, DATEADD(HOUR, 7, ThoiDiemBatDau))) AS NgayEpoch, COUNT(*) AS SoKhung
+               FROM dbo.KhungGioKham
+               WHERE BiKhoa = 0 AND ThoiDiemBatDau >= ? AND ThoiDiemBatDau < ?
+               GROUP BY MaBacSi, CONVERT(DATE, DATEADD(HOUR, 7, ThoiDiemBatDau))""",
+            Timestamp(from), Timestamp(to)
+        ) {
+            out[it.getString(1) to it.getLong(2)] = it.getInt(3)
+        }
+        return out
+    }
+
     /** Khung giờ của bác sĩ trong một ngày (giờ VN), kèm trạng thái khóa và số lịch đang chiếm chỗ. */
     suspend fun slotsOfDay(doctorId: String, dayEpoch: Long): List<WorkSlot> {
         val from = dayStartUtc(dayEpoch)

@@ -44,7 +44,16 @@ class Qtv09RefundFragment : PageFragment<List<RefundView>>() {
         p.hero(getString(R.string.qtv09_hero_label), getString(R.string.qtv09_hero_title), getString(R.string.qtv09_hero_sub, waiting), icon = R.drawable.ic_card)
         if (data.isEmpty()) p.row(getString(R.string.qtv09_none_title), getString(R.string.qtv09_none_sub), R.drawable.ic_card)
         data.forEach { r ->
-            p.row(getString(R.string.rf_row_title, r.code, r.patientName), r.line(requireContext()) + "\n" + r.reason, R.drawable.ic_card, warn = r.status == "REQUESTED" && r.reconciled, chip = r.statusLabel) { decide(r) }
+            val shortChip = when (r.status) {
+                "REQUESTED" -> if (r.reconciled) "Chờ duyệt" else "Chờ đối chiếu"
+                "APPROVED" -> "Đã duyệt"
+                "SUCCEEDED" -> "Đã hoàn"
+                "REJECTED" -> "Từ chối"
+                "CANCELLED" -> "Đã hủy"
+                else -> r.statusLabel
+            }
+            val sub = "${formatVnd(r.amount)} · ${TimeUtil.formatDayMonth(r.requestedUtc)}\n${r.reason}"
+            p.row(getString(R.string.rf_row_title, r.code, r.patientName), sub, R.drawable.ic_card, warn = r.status == "REQUESTED" && r.reconciled, chip = shortChip) { decide(r) }
         }
         p.row(getString(R.string.qtv09_net_title), getString(R.string.qtv09_net_body), R.drawable.ic_chart)
     }
