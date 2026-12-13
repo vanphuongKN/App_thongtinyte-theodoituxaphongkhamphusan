@@ -93,5 +93,10 @@ class Lt03ScheduleFragment : Fragment() {
         warn = a.late,
     )
 
+    override fun onResume() {
+        super.onResume()
+        vm.fetch()
+    }
+
     override fun onDestroyView() { _b = null; super.onDestroyView() }
 }

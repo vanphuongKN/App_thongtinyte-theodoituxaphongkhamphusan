@@ -188,7 +188,11 @@ class YeuCauRepository(
                 """SELECT y.TrangThai, y.MaBacSiPhuTrach, h.MaBenhNhan, y.MaHoSoThaiKy FROM dbo.YeuCauSauKham y WITH (UPDLOCK) JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = y.MaHoSoThaiKy
                    WHERE y.MaYeuCau = ?""", id) { arrayOf(it.getString(1), it.getString(2), it.getString(3), it.getString(4)) }.firstOrNull() ?: return@transaction TicketResult.NotAllowed("Không tìm thấy yêu cầu.")
             if (cur[0] == "CANCELLED" || cur[0] == "RESOLVED") return@transaction TicketResult.NotAllowed("Yêu cầu đã đóng.")
-            if (asDoctor && cur[1] != actorId) return@transaction TicketResult.NotAllowed("Yêu cầu này không được giao cho bạn.")
+            if (asDoctor) {
+                if (cur[1] != actorId) return@transaction TicketResult.NotAllowed("Yêu cầu này không được giao cho bạn.")
+                val assigned = tx.query("SELECT 1 FROM dbo.PhanCongBacSi WHERE MaHoSoThaiKy = ? AND MaBacSi = ? AND ThoiDiemKetThuc IS NULL", cur[3], actorId) { it.getInt(1) }
+                if (assigned.isEmpty()) return@transaction TicketResult.NotAllowed("Bạn không còn phụ trách hồ sơ này.")
+            }
             if (!asDoctor && cur[1] != null) return@transaction TicketResult.NotAllowed("Yêu cầu đã chuyển bác sĩ.")
             addMessage(tx, id, actorId, text, "REQUEST_INFO")
             tx.execute("UPDATE dbo.YeuCauSauKham SET TrangThai = 'NEEDS_INFO' WHERE MaYeuCau = ?", id)
