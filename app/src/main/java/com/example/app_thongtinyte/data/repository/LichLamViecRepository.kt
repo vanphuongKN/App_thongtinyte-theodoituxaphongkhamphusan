@@ -53,7 +53,7 @@ class LichLamViecRepository(
         if (count > 48) return GenerateResult.NotAllowed("Mỗi lần chỉ lập tối đa 48 khung.")
 
         return DbHelper.transaction { tx ->
-            if (tx.query("SELECT 1 FROM dbo.BacSi WHERE MaBacSi = ? AND DangHoatDong = 1", doctorId) { it.getInt(1) }.isEmpty())
+            if (tx.query("SELECT 1 FROM dbo.BacSi b JOIN dbo.NguoiDung n ON n.MaNguoiDung = b.MaBacSi WHERE b.MaBacSi = ? AND b.DangHoatDong = 1 AND n.TrangThai = 'ACTIVE'", doctorId) { it.getInt(1) }.isEmpty())
                 return@transaction GenerateResult.NotAllowed("Không tìm thấy bác sĩ.")
             val base = dayStartUtc(dayEpoch)
             val ymd = DateUtil.fromEpochDay(dayEpoch)
@@ -114,7 +114,7 @@ class LichLamViecRepository(
                 thongBao.createIn(
                     tx, r[2]!!, ThongBaoType.APPOINTMENT, "Lịch khám có thay đổi",
                     "Phòng khám sẽ liên hệ để thống nhất lịch mới. Lịch cũ được giữ cho đến khi mẹ đồng ý đổi.",
-                    dedupKey = "LK-LOCK-${r[0]}", lichKhamId = r[0]
+                    dedupKey = "LK-LOCK-${r[0]}-$slotId", lichKhamId = r[0]
                 )
             }
             nhatKy.logIn(tx, adminId, "KhungGioKham", slotId, "LOCK", reason = reason.trim(), newData = mapOf("lich_bi_anh_huong" to rows.size))
