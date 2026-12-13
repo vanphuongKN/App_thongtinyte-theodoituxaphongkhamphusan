@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LT02 · Tiếp nhận hôm nay -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin">
+
+        <com.example.app_thongtinyte.core.ui.AppBarView
+            android:id="@+id/app_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.example.app_thongtinyte.core.ui.FeedbackBanner
+            android:id="@+id/banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap" />
+
+        <com.example.app_thongtinyte.core.ui.HeroCardView
+            android:id="@+id/hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp" />
+
+        <include android:id="@+id/row_today" layout="@layout/item_menu_row" />
+        <include android:id="@+id/row_scan" layout="@layout/item_menu_row" />
+        <include android:id="@+id/row_book" layout="@layout/item_menu_row" />
+        <include android:id="@+id/row_pay" layout="@layout/item_menu_row" />
+        <include android:id="@+id/row_refund" layout="@layout/item_menu_row" />
+        <include android:id="@+id/row_contact" layout="@layout/item_menu_row" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_logout"
+            style="@style/Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/logout" />
+    </LinearLayout>
+</ScrollView>

@@ -6,6 +6,7 @@ import com.example.app_thongtinyte.core.payment.VnPay
 import com.example.app_thongtinyte.core.payment.VnPayConfig
 import com.example.app_thongtinyte.core.payment.VnPayReturn
 import com.example.app_thongtinyte.core.util.Ids
+import com.example.app_thongtinyte.core.util.formatVnd
 import com.example.app_thongtinyte.core.util.getUtcMillis
 import java.math.BigDecimal
 
@@ -16,7 +17,7 @@ data class PaymentTxn(val id: String, val channel: String, val amount: Long, val
 /** Hóa đơn của một ca khám kèm các giao dịch. [paid] = có giao dịch SUCCEEDED. */
 data class InvoiceView(
     val id: String, val number: String, val appointmentId: String, val patientId: String, val patientName: String, val serviceName: String,
-    val amount: Long, val status: String, val createdUtc: Long, val txns: List<PaymentTxn>,
+    val amount: Long, val status: String, val createdUtc: Long, val txns: List<PaymentTxn>, val refunded: Boolean = false,
 ) {
     val paid: Boolean get() = txns.any { it.status == "SUCCEEDED" }
     val pending: PaymentTxn? get() = txns.firstOrNull { it.status == "PENDING" }
@@ -66,8 +67,13 @@ class ThanhToanRepository(
         "SELECT MaThanhToan, KenhThanhToan, SoTien, TrangThai, ThoiDiemTao, ThoiDiemThanhToan, LyDoThatBai FROM dbo.ThanhToan WHERE MaHoaDon = ? ORDER BY ThoiDiemTao DESC, MaThanhToan", invoiceId
     ) { PaymentTxn(it.getString(1), it.getString(2), it.getBigDecimal(3).toLong(), it.getString(4), it.getUtcMillis("ThoiDiemTao") ?: 0L, it.getUtcMillis("ThoiDiemThanhToan"), it.getString(7)) }
 
+    /** Hoàn phí là hoàn toàn bộ: có khoản hoàn SUCCEEDED trên giao dịch của hóa đơn thì hóa đơn là "Đã hoàn". */
+    private suspend fun refunded(invoiceId: String): Boolean = DbHelper.query(
+        "SELECT TOP 1 1 FROM dbo.YeuCauHoanPhi r JOIN dbo.ThanhToan t ON t.MaThanhToan = r.MaThanhToan WHERE t.MaHoaDon = ? AND r.TrangThai = 'SUCCEEDED'", invoiceId
+    ) { it.getInt(1) }.isNotEmpty()
+
     private suspend fun build(rows: List<Array<Any?>>): List<InvoiceView> = rows.map { r ->
-        InvoiceView(r[0] as String, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as String, (r[6] as BigDecimal).toLong(), r[7] as String, r[8] as Long, txns(r[0] as String))
+        InvoiceView(r[0] as String, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as String, (r[6] as BigDecimal).toLong(), r[7] as String, r[8] as Long, txns(r[0] as String), refunded(r[0] as String))
     }
 
     private fun java.sql.ResultSet.row(): Array<Any?> = arrayOf(getString(1), getString(2), getString(3), getString(4), getString(5), getString(6), getBigDecimal(7), getString(8), getUtcMillis("ThoiDiemTao") ?: 0L)
@@ -149,7 +155,7 @@ class ThanhToanRepository(
                 tx.execute(
                     "UPDATE dbo.ThanhToan SET TrangThai = 'SUCCEEDED', ThoiDiemThanhToan = SYSUTCDATETIME(), MaGiaoDichCongThanhToan = ?, LyDoThatBai = NULL WHERE MaThanhToan = ?", r.gatewayTxnNo.ifBlank { null }, r.txnRef
                 )
-                thongBao.createIn(tx, patientId, ThongBaoType.PAYMENT, "Thanh toán thành công", "Đã ghi nhận ${r.amountVnd} đ cho hóa đơn của bạn.", dedupKey = "PAY-OK-${r.txnRef}")
+                thongBao.createIn(tx, patientId, ThongBaoType.PAYMENT, "Thanh toán thành công", "Đã ghi nhận ${formatVnd(r.amountVnd)} cho hóa đơn của bạn.", dedupKey = "PAY-OK-${r.txnRef}")
                 nhatKy.logIn(tx, patientId, "ThanhToan", r.txnRef, "VNPAY_SUCCEEDED", newData = mapOf("so_tien" to r.amountVnd))
                 PayOutcome.Paid(row[2] as String)
             }
@@ -171,7 +177,7 @@ class ThanhToanRepository(
             id, invoiceId, "CASH-$invoiceId", amount, staffId
         )
         tx.query("SELECT hs.MaBenhNhan FROM dbo.HoaDon h JOIN dbo.LichKham l ON l.MaLichKham = h.MaLichKham JOIN dbo.HoSoThaiKy hs ON hs.MaHoSoThaiKy = l.MaHoSoThaiKy WHERE h.MaHoaDon = ?", invoiceId) { it.getString(1) }
-            .firstOrNull()?.let { thongBao.createIn(tx, it, ThongBaoType.PAYMENT, "Đã thu tiền tại quầy", "Đã ghi nhận $amount đ cho hóa đơn của bạn.", dedupKey = "PAY-CASH-$invoiceId") }
+            .firstOrNull()?.let { thongBao.createIn(tx, it, ThongBaoType.PAYMENT, "Đã thu tiền tại quầy", "Đã ghi nhận ${formatVnd(amount)} cho hóa đơn của bạn.", dedupKey = "PAY-CASH-$invoiceId") }
         nhatKy.logIn(tx, staffId, "ThanhToan", id, "RECORD_CASH", newData = mapOf("so_tien" to amount))
         PayOutcome.Paid(invoiceId)
     }

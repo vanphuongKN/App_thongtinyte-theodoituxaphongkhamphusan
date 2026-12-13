@@ -1,0 +1,108 @@
+<resources>
+    <string name="reception_breadcrumb">AN TÂM / LỄ TÂN</string>
+
+    <!-- LT02 Tiếp nhận hôm nay -->
+    <string name="lt02_title">Tiếp nhận hôm nay</string>
+    <string name="lt02_shift_morning">CA SÁNG · %1$s</string>
+    <string name="lt02_shift_afternoon">CA CHIỀU · %1$s</string>
+    <string name="lt02_greeting">Chào %1$s</string>
+    <string name="lt02_info">Lễ tân · %1$d lịch hôm nay</string>
+    <string name="lt02_waiting_none">Chưa có lượt chờ</string>
+    <string name="lt02_waiting_count">%1$d lượt đang chờ</string>
+    <string name="lt02_row_today">Lịch khám trong ngày ›</string>
+    <string name="lt02_row_today_none">Hôm nay chưa có lịch hẹn</string>
+    <string name="lt02_row_scan">Quét QR / tra cứu ›</string>
+    <string name="lt02_row_scan_sub">Tiếp nhận đúng người, giữ số thứ tự khi quét lại</string>
+    <string name="lt02_row_book">Đặt lịch tại quầy ›</string>
+    <string name="lt02_row_book_sub">Tìm bệnh nhân hoặc tạo hồ sơ tiếp nhận</string>
+    <string name="lt02_row_pay">Khoản thu &amp; giao dịch ›</string>
+    <string name="lt02_row_pay_sub">Hóa đơn và thanh toán tại quầy</string>
+    <string name="lt02_row_refund">Hoàn phí ›</string>
+    <string name="lt02_row_refund_sub">Kiểm tra giao dịch và đề nghị hoàn</string>
+    <string name="lt02_row_contact">Lịch cần liên hệ ›</string>
+    <string name="lt02_row_contact_sub">Lịch bị ảnh hưởng khi đổi ca bác sĩ</string>
+
+    <!-- LT03 Lịch khám -->
+    <string name="lt03_title">Lịch khám</string>
+    <string name="lt03_subtitle">Lịch hẹn và trạng thái tiếp nhận</string>
+    <string name="lt03_hero_label">LỊCH KHÁM</string>
+    <string name="lt03_hero_title">Lịch hẹn trong ngày</string>
+    <string name="lt03_hero_sub">Tra cứu theo mã lịch, tên hoặc số điện thoại mẹ bầu.</string>
+    <string name="lt03_search_hint">Mã lịch / tên / số điện thoại</string>
+    <string name="lt03_book_for">Đặt lịch hộ</string>
+    <string name="lt03_empty_title">Không có lịch phù hợp</string>
+    <string name="lt03_empty_message">Thử mã lịch, tên hoặc số điện thoại khác.</string>
+    <string name="lt03_row_title">%1$s · %2$s ›</string>
+    <string name="lt03_row_sub">%1$s · %2$s</string>
+
+    <!-- LT04 Chi tiết lịch hẹn -->
+    <string name="lt04_title">Chi tiết lịch hẹn</string>
+    <string name="lt04_hero_label">CHI TIẾT LỊCH HẸN</string>
+    <string name="lt04_patient_meta">Mẹ bầu · %1$s · %2$s</string>
+    <string name="lt04_status">Trạng thái</string>
+    <string name="lt04_open_checkin">Mở tiếp nhận</string>
+    <string name="lt04_queue_no">Số thứ tự: %1$d</string>
+    <string name="lt04_locked_title">Không thể tự đổi / hủy</string>
+    <string name="lt04_locked_body">Lịch đã quá hạn thay đổi hoặc đã check-in. Lễ tân liên hệ để xử lý ngoại lệ có căn cứ.</string>
+    <string name="lt04_not_found">Không tìm thấy lịch hẹn này.</string>
+    <string name="lt04_late">Đến trễ</string>
+
+    <!-- LT07 QR & tiếp nhận -->
+    <string name="lt07_title">QR &amp; tiếp nhận</string>
+    <string name="lt07_subtitle">Kiểm tra lịch hẹn và định danh</string>
+    <string name="lt07_hero_label">TIẾP NHẬN</string>
+    <string name="lt07_hero_title">Quét QR &amp; check-in</string>
+    <string name="lt07_hero_sub">Đối chiếu đúng người trước khi cấp số thứ tự.</string>
+    <string name="lt07_pill_idle">Chưa được tiếp nhận</string>
+    <string name="lt07_pill_done">Đã tiếp nhận</string>
+    <string name="lt07_scan">Quét QR bằng camera</string>
+    <string name="lt07_scan_prompt">Đưa mã QR của lịch khám vào khung</string>
+    <string name="lt07_code_hint">Mã lịch tra cứu</string>
+    <string name="lt07_lookup">Tra cứu</string>
+    <string name="lt07_invalid_title">Mã không hợp lệ</string>
+    <string name="lt07_invalid_message">Không tìm thấy lịch còn hiệu lực với mã này. Kiểm tra lại mã hoặc tra cứu theo tên.</string>
+    <string name="lt07_pick_title">Có nhiều lịch trùng mã, chọn đúng người:</string>
+    <string name="lt07_confirm">Xác nhận &amp; check-in</string>
+    <string name="lt07_confirming">Đang tiếp nhận…</string>
+    <string name="lt07_success_title">Đã check-in thành công</string>
+    <string name="lt07_success_message">Số thứ tự của mẹ: %1$d</string>
+    <string name="lt07_already_title">Lịch đã được tiếp nhận</string>
+    <string name="lt07_already_message">Quét lại không tạo lượt mới. Số thứ tự vẫn là %1$d.</string>
+    <string name="lt07_late_note">Mẹ đến trễ giờ hẹn.</string>
+    <string name="lt07_not_allowed_title">Chưa tiếp nhận được</string>
+    <string name="lt07_open_queue">Mở hàng đợi</string>
+    <string name="lt07_next">Tiếp nhận người khác</string>
+    <string name="lt07_found_label">Lịch hẹn</string>
+
+    <!-- LT08 Hàng đợi -->
+    <string name="lt08_title">Hàng đợi khám</string>
+    <string name="lt08_subtitle">Lượt chờ hôm nay theo bác sĩ</string>
+    <string name="lt08_hero_label">HÀNG ĐỢI KHÁM</string>
+    <string name="lt08_hero_title">Hàng đợi hôm nay</string>
+    <string name="lt08_hero_sub">Đổi thứ tự thủ công phải ghi lý do.</string>
+    <string name="lt08_pill_none">Chưa có lượt chờ</string>
+    <string name="lt08_pill_count">%1$d lượt đang chờ</string>
+    <string name="lt08_status_title">Tình hình phục vụ</string>
+    <string name="lt08_status_none">Chưa có lượt chờ</string>
+    <string name="lt08_status_some">%1$d chờ · %2$d đang khám</string>
+    <string name="lt08_empty_title">Không còn lượt chờ</string>
+    <string name="lt08_empty_message">Lượt đã hoàn tất không xuất hiện lại trong danh sách chờ.</string>
+    <string name="lt08_doctor_header">BS. %1$s · %2$s</string>
+    <string name="lt08_row_title">Số %1$d · %2$s</string>
+    <string name="lt08_row_sub">%1$s · %2$s · chờ %3$d phút</string>
+    <string name="lt08_row_sub_serving">%1$s · %2$s · đang khám</string>
+    <string name="lt08_priority_badge">Ưu tiên</string>
+    <string name="lt08_reorder_title">Điều phối thứ tự</string>
+    <string name="lt08_set_priority">Ưu tiên (xếp lên trước)</string>
+    <string name="lt08_clear_priority">Bỏ ưu tiên</string>
+    <string name="lt08_reason_hint">Lý do điều phối (bắt buộc)</string>
+    <string name="lt08_reason_required">Vui lòng nhập lý do điều phối</string>
+    <string name="lt08_reordered">Đã đổi thứ tự trong hàng đợi</string>
+    <string name="lt08_go_scan">Tiếp nhận bệnh nhân ›</string>
+    <string name="lt08_go_scan_sub">Quét QR hoặc tra cứu lịch</string>
+    <string name="lt08_go_pay">Theo dõi khoản thu ›</string>
+    <string name="lt08_go_pay_sub">Khám và thanh toán có trạng thái riêng</string>
+    <string name="lt07_scan_close">Đóng camera</string>
+    <string name="lt07_cam_denied_title">Chưa có quyền dùng camera</string>
+    <string name="lt07_cam_denied_message">Hãy cho phép camera trong Cài đặt, hoặc nhập mã lịch vào ô bên dưới.</string>
+</resources>

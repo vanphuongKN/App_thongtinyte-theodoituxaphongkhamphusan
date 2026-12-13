@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LT05 · Bệnh nhân tại quầy -->
+    <string name="lt05_title">Bệnh nhân tại quầy</string>
+    <string name="lt05_hero_label">TIẾP NHẬN TẠI QUẦY</string>
+    <string name="lt05_hero_title">Tìm hoặc tạo hồ sơ tiếp nhận</string>
+    <string name="lt05_hero_sub">Số điện thoại được che bớt để đối chiếu danh tính</string>
+    <string name="lt05_search_hint">Tên, số điện thoại hoặc mã bệnh nhân</string>
+    <string name="lt05_new_patient">Tạo hồ sơ tiếp nhận mới</string>
+    <string name="lt05_created">Đã tạo hồ sơ tiếp nhận. Chọn việc tiếp theo.</string>
+    <string name="lt05_profile_created">Đã tạo hồ sơ thai kỳ (chờ bác sĩ xác nhận).</string>
+    <string name="lt05_hint_title">Nhập ít nhất 2 ký tự để tìm</string>
+    <string name="lt05_hint_body">Chưa có trong hệ thống? Dùng nút bên dưới để tạo hồ sơ tiếp nhận.</string>
+    <string name="lt05_none_title">Không tìm thấy bệnh nhân</string>
+    <string name="lt05_none_body">Kiểm tra lại từ khóa hoặc tạo hồ sơ tiếp nhận mới.</string>
+    <string name="lt05_has_account">Đã có tài khoản</string>
+    <string name="lt05_no_account">Chưa có tài khoản</string>
+    <string name="lt05_actions_title">%1$s</string>
+    <string name="lt05_act_book">Đặt lịch hộ</string>
+    <string name="lt05_act_profile">Tạo hồ sơ thai kỳ</string>
+    <string name="lt05_act_code">Tạo mã liên kết tài khoản</string>
+    <string name="lt05_code_not_needed">Bệnh nhân này đã có tài khoản.</string>
+    <string name="lt05_code_title">Mã liên kết tài khoản</string>
+    <string name="lt05_code_body">Mã: %1$s\n\nĐưa mã này cho %2$s để nhập ở bước liên kết khi đăng ký trên ứng dụng. Mã hết hạn sau 24 giờ và chỉ hiện một lần.</string>
+
+    <string name="walkin_title">Hồ sơ tiếp nhận mới</string>
+    <string name="walkin_note">Chỉ lưu thông tin hành chính. Bệnh nhân liên kết tài khoản sau bằng mã.</string>
+    <string name="walkin_name">Họ và tên</string>
+    <string name="walkin_birth">Ngày sinh (không bắt buộc)</string>
+    <string name="walkin_phone">Số điện thoại</string>
+    <string name="walkin_address">Địa chỉ (không bắt buộc)</string>
+    <string name="walkin_save">Lưu hồ sơ tiếp nhận</string>
+    <string name="walkin_err_name">Nhập họ tên bệnh nhân</string>
+    <string name="walkin_err_phone">Số điện thoại gồm 9–11 chữ số</string>
+    <string name="walkin_dup_title">Có thể đã có hồ sơ</string>
+    <string name="walkin_dup_body">Hệ thống đã có người trùng thông tin:\n%1$s\n\nDùng hồ sơ có sẵn để tránh tạo trùng.</string>
+    <string name="walkin_dup_use">Dùng hồ sơ có sẵn</string>
+    <string name="walkin_dup_still">Vẫn tạo mới</string>
+    <string name="walkin_dup_phone">Số điện thoại này đã thuộc về %1$s (%2$s). Không thể tạo thêm hồ sơ cùng số.</string>
+
+    <!-- LT06 · Đặt lịch tại quầy -->
+    <string name="lt06_title">Đặt lịch tại quầy</string>
+    <string name="lt06_hero_label">ĐẶT LỊCH HỘ</string>
+    <string name="lt06_hero_info">%1$s · %2$s</string>
+    <string name="lt06_service">Dịch vụ</string>
+    <string name="lt06_doctor">Bác sĩ</string>
+    <string name="lt06_profile">Hồ sơ thai kỳ</string>
+    <string name="lt06_no_profile">Bệnh nhân chưa có hồ sơ thai kỳ. Tạo hồ sơ trước khi đặt lịch.</string>
+    <string name="lt06_create_profile">Tạo hồ sơ thai kỳ cho bệnh nhân</string>
+    <string name="lt06_channel">Kênh đặt</string>
+    <string name="lt06_channel_counter">Tại quầy</string>
+    <string name="lt06_channel_phone">Qua điện thoại</string>
+    <string name="lt06_reason">Lý do đặt hộ (bắt buộc)</string>
+    <string name="lt06_reason_required">Nhập lý do đặt hộ</string>
+    <string name="lt06_confirm">Xác nhận đặt lịch</string>
+    <string name="lt06_done_title">Đã đặt lịch hộ</string>
+    <string name="lt06_done_message">Bệnh nhân nhận thông báo xác nhận. Mã lịch dùng để check-in ngày khám.</string>
+    <string name="lt06_done_button">Xem lịch khám</string>
+
+    <!-- LT04 · thao tác ngoại lệ -->
+    <string name="lt04_reschedule">Dời lịch hộ</string>
+    <string name="lt04_noshow">Đánh dấu không đến</string>
+    <string name="lt04_cancel">Hủy lịch</string>
+    <string name="lt04_rebook">Đặt lịch mới cho bệnh nhân</string>
+    <string name="lt04_note">Ghi nhận hỗ trợ</string>
+    <string name="lt04_reason_hint">Lý do (bắt buộc)</string>
+    <string name="lt04_reason_required">Vui lòng nhập lý do</string>
+    <string name="lt04_note_hint">Nội dung hỗ trợ</string>
+    <string name="lt04_note_save">Lưu ghi nhận</string>
+    <string name="lt04_cancel_title">Hủy lịch hẹn</string>
+    <string name="lt04_noshow_title">Bệnh nhân không đến</string>
+    <string name="lt04_note_title">Ghi nhận hỗ trợ tại quầy</string>
+    <string name="lt04_reschedule_title">Lý do dời lịch</string>
+    <string name="lt04_done_reschedule">Đã dời lịch. Bệnh nhân vẫn dùng mã lịch cũ.</string>
+    <string name="lt04_done_cancel">Đã hủy lịch và nhả chỗ cho người khác.</string>
+    <string name="lt04_done_noshow">Đã đánh dấu không đến. Có thể đặt lịch mới cho bệnh nhân.</string>
+    <string name="lt04_done_note">Đã ghi nhận vào nhật ký hoạt động.</string>
+
+    <!-- QTV07 · Thiết lập ca làm -->
+    <string name="qtv07_title">Thiết lập ca làm</string>
+    <string name="qtv07_hero_label">LỊCH LÀM VIỆC</string>
+    <string name="qtv07_hero_title">Lập khung giờ khám</string>
+    <string name="qtv07_hero_sub">Chọn bác sĩ, ngày, giờ và độ dài mỗi khung</string>
+    <string name="qtv07_save">Lưu ca làm</string>
+    <string name="qtv07_done_title">Hoàn tất</string>
+    <string name="qtv07_doctor">Bác sĩ</string>
+    <string name="qtv07_date">Ngày</string>
+    <string name="qtv07_start">Giờ bắt đầu</string>
+    <string name="qtv07_end">Giờ kết thúc</string>
+    <string name="qtv07_length">Độ dài mỗi khung</string>
+    <string name="qtv07_minutes">%1$d phút</string>
+    <string name="qtv07_slots_title">Khung giờ ngày %1$s</string>
+    <string name="qtv07_no_slots">Chưa có khung giờ</string>
+    <string name="qtv07_no_slots_sub">Bấm "Lưu ca làm" để lập khung cho ngày này</string>
+    <string name="qtv07_slot_locked">Đã khóa · %1$s</string>
+    <string name="qtv07_slot_booked">%1$d lịch hẹn · chạm để khóa</string>
+    <string name="qtv07_slot_free">Còn trống · chạm để khóa</string>
+    <string name="qtv07_lock_title">Khóa khung %1$s</string>
+    <string name="qtv07_lock_reason">Lý do khóa (bắt buộc)</string>
+    <string name="qtv07_lock_reason_required">Nhập lý do khóa khung giờ</string>
+    <string name="qtv07_lock_warn">Khung này đã có %1$d lịch hẹn. Lịch KHÔNG tự bị hủy: lễ tân sẽ liên hệ bệnh nhân để thống nhất lịch mới.</string>
+    <string name="qtv07_lock_note">Khung giờ bị khóa sẽ không còn đặt được.</string>
+    <string name="qtv07_lock">Khóa khung</string>
+</resources>
