@@ -1,23 +1,29 @@
 package com.example.app_thongtinyte.core.db
 
+import com.example.app_thongtinyte.BuildConfig
+
 /**
- * Cấu hình kết nối SQL Server – chỉ sửa ở MỘT chỗ này.
+ * Cấu hình kết nối CSDL dùng chung (Supabase / PostgreSQL). Giá trị đọc từ `db.properties` ở thư mục gốc dự án
+ * lúc build (xem db.properties.example) – KHÔNG ghi mật khẩu vào mã nguồn và KHÔNG commit db.properties.
  *
- * Cách dev (khuyến nghị, KHÔNG cần mở tường lửa): HOST = "127.0.0.1" và mỗi lần mở máy ảo/cắm máy thật chạy:
- *     adb reverse tcp:1433 tcp:1433
- * Cách khác: HOST = IP LAN của máy chạy SQL Server (máy thật) hoặc "10.0.2.2" (máy ảo), và phải mở
- * tường lửa Windows cho cổng 1433 (cân nhắc rủi ro bảo mật).
+ * Supabase: dùng "Session pooler" (IPv4, cổng 5432), user dạng `antam_app.<project-ref>`, sslmode=require.
+ * PostgreSQL trên máy: sslmode=disable; máy ảo/điện thoại cần `adb reverse tcp:<cổng> tcp:<cổng>` và host 127.0.0.1.
  */
 object DbConfig {
-    const val HOST = "127.0.0.1"
-    const val PORT = 1433
-    const val DATABASE = "ClinicDb_PhuSanTuNhan"
-    const val USER = "antam_app"
-    const val PASSWORD = "AnTam@2026"
-    const val LOGIN_TIMEOUT_SECONDS = 8
+    val HOST: String get() = BuildConfig.DB_HOST
+    val PORT: Int get() = BuildConfig.DB_PORT
+    val DATABASE: String get() = BuildConfig.DB_NAME
+    val USER: String get() = BuildConfig.DB_USER
+    val PASSWORD: String get() = BuildConfig.DB_PASSWORD
+    val SSL_MODE: String get() = BuildConfig.DB_SSLMODE
 
-    /** jTDS, ssl=off: không mã hóa (phù hợp đồ án chạy mạng nội bộ). jTDS gửi chuỗi dạng Unicode đúng với NVARCHAR. */
+    val isConfigured: Boolean get() = HOST.isNotBlank() && USER.isNotBlank()
+
+    /**
+     * - stringtype=unspecified: tham số chuỗi do server tự suy ra kiểu (so sánh/ghi DATE, TIMESTAMP bằng chuỗi vẫn đúng).
+     * - prepareThreshold=0: không dùng prepared statement phía server → chạy được cả qua Transaction pooler (cổng 6543).
+     */
     val url: String
-        get() = "jdbc:jtds:sqlserver://$HOST:$PORT/$DATABASE;ssl=off;loginTimeout=$LOGIN_TIMEOUT_SECONDS;socketTimeout=30"
+        get() = "jdbc:postgresql://$HOST:$PORT/$DATABASE?sslmode=$SSL_MODE&connectTimeout=8&loginTimeout=8" +
+            "&socketTimeout=30&tcpKeepAlive=true&stringtype=unspecified&prepareThreshold=0&ApplicationName=AnTam"
 }
-
