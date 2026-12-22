@@ -9,7 +9,7 @@
 | Android Studio | Bản hỗ trợ Android Gradle Plugin 9.3.3 |
 | JDK | 17 trở lên (dùng JDK đi kèm Android Studio là được) |
 | Android SDK | API 37 để build |
-| Thiết bị chạy | Máy ảo hoặc điện thoại Android 7.0 (API 24) trở lên, có Internet |
+| Thiết bị chạy | Máy ảo hoặc điện thoại Android 8.0 (API 26) trở lên, có Internet |
 | Tài khoản Supabase | Gói miễn phí là đủ |
 
 ## 2. Dựng CSDL trên Supabase (một người làm, một lần)
@@ -36,17 +36,19 @@ Copy-Item db.properties.example db.properties
 ```
 
 ```properties
-DB_HOST=aws-0-ap-southeast-1.pooler.supabase.com   # host của Session pooler
-DB_PORT=5432
-DB_NAME=postgres
-DB_USER=antam_app.<project-ref>                    # có đuôi .<project-ref> khi dùng pooler
-DB_PASSWORD=<mật khẩu đã đặt ở bước 2.3>
-DB_SSLMODE=require
+db.host=aws-0-ap-southeast-1.pooler.supabase.com
+db.port=5432
+db.name=postgres
+db.user=antam_app.<project-ref>
+db.password=<mật khẩu đã đặt ở bước 2.3>
+db.sslmode=require
 ```
+
+`db.host` là host của Session pooler; `db.user` có đuôi `.<project-ref>` khi dùng pooler. Mỗi giá trị nằm trên một dòng riêng, không ghi chú cùng dòng.
 
 - `db.properties` đã nằm trong `.gitignore`, **không bao giờ commit** file này. Người dựng CSDL gửi các giá trị trên cho thành viên qua kênh riêng.
 - Sau khi sửa file, build lại ứng dụng để thông số có hiệu lực.
-- Chạy CSDL cục bộ thay vì Supabase: đặt `DB_HOST=127.0.0.1`, `DB_SSLMODE=disable`, rồi `adb reverse tcp:<cổng> tcp:<cổng>` cho máy ảo/điện thoại.
+- Chạy CSDL cục bộ thay vì Supabase: đặt `db.host=127.0.0.1`, `db.sslmode=disable`, rồi `adb reverse tcp:<cổng> tcp:<cổng>` cho máy ảo/điện thoại.
 
 ## 4. Chạy ứng dụng
 
@@ -102,7 +104,7 @@ Chỉ build file APK: `.\gradlew :app:assembleDebug`, kết quả ở `app\build
 | Hiện tượng | Cách xử lý |
 |---|---|
 | App báo không kết nối được CSDL | Kiểm tra mạng và `db.properties`; project Supabase có thể đã tạm dừng (bước 2); thử Session pooler thay vì Direct connection (Direct chỉ có IPv6) |
-| `password authentication failed` / `Tenant or user not found` | Sai mật khẩu, hoặc `DB_USER` thiếu đuôi `.<project-ref>` khi dùng pooler |
+| `password authentication failed` / `Tenant or user not found` | Sai mật khẩu, hoặc `db.user` thiếu đuôi `.<project-ref>` khi dùng pooler |
 | Thay `db.properties` mà app vẫn như cũ | Build và cài lại ứng dụng, thông số được nhúng lúc build |
 | Màn hình báo "khung giờ vừa có người đặt" | Bình thường: máy khác đặt trước; chọn khung giờ khác |
 | Tiếng Việt bị lỗi font trong SQL Editor | Dán lại file ở dạng UTF-8 |
