@@ -13,6 +13,7 @@ import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.FeedbackBanner
 import com.example.app_thongtinyte.core.ui.RowItem
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.bindRow
 import com.example.app_thongtinyte.core.util.PregnancyUtil
 import com.example.app_thongtinyte.data.model.DoctorCase
@@ -46,7 +47,7 @@ class Bs04QueueFragment : Fragment() {
                 null -> b.banner.show(FeedbackBanner.Type.ERROR, getString(R.string.state_offline_title), o.error.orEmpty())
             }
         }
-        vm.reloadQueue()
+        autoRefresh { vm.refreshQueue() }   // ca mới được lễ tân check-in hiện ra không cần tự tải lại
     }
 
     private fun renderHero(waiting: Int) = b.hero.bind(

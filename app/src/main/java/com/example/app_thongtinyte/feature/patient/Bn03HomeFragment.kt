@@ -27,6 +27,7 @@ import com.example.app_thongtinyte.core.notify.AppointmentReminder
 import com.example.app_thongtinyte.core.notify.NoticePush
 import com.example.app_thongtinyte.core.session.SessionManager
 import com.example.app_thongtinyte.core.ui.BaseRoleActivity
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.UiState
 import com.example.app_thongtinyte.core.ui.infoSheet
 import com.example.app_thongtinyte.core.util.DateUtil
@@ -91,6 +92,7 @@ class Bn03HomeFragment : Fragment() {
         }
         appointments.state.observe(viewLifecycleOwner) { rebuild() }
         if (savedInstanceState == null) { pregnancy.reload(); appointments.reload() }
+        autoRefresh { appointments.refresh() }
     }
 
     override fun onResume() {

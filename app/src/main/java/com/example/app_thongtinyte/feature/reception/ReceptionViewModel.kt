@@ -10,6 +10,7 @@ import com.example.app_thongtinyte.core.session.SessionManager
 import com.example.app_thongtinyte.core.ui.Event
 import com.example.app_thongtinyte.core.ui.UiState
 import com.example.app_thongtinyte.core.ui.loadList
+import com.example.app_thongtinyte.core.ui.refreshQuietly
 import com.example.app_thongtinyte.data.model.CounterAppointment
 import com.example.app_thongtinyte.data.model.QueueEntry
 import com.example.app_thongtinyte.data.repository.ChangeResult
@@ -63,6 +64,11 @@ class ReceptionViewModel(app: Application) : AndroidViewModel(app) {
 
     fun reloadAll() { reloadToday(); reloadQueue() }
 
+    /** Tải lại âm thầm (màn tự làm mới 5–8 giây/lần và khi quay lại màn): không nháy Loading, không ghi đè bằng lỗi thoáng qua. */
+    suspend fun refreshToday() = _today.refreshQuietly("Chưa có lịch", "Hôm nay chưa có lịch hẹn.") { repo.today() }
+    suspend fun refreshQueue() = _queue.refreshQuietly("Không còn lượt chờ", "Lượt đã hoàn tất không xuất hiện lại trong danh sách chờ.") { repo.queue() }
+    suspend fun refreshAll() { refreshToday(); refreshQueue() }
+
     fun checkIn(appointmentId: String) {
         if (_busy.value == true) return
         _busy.value = true
@@ -74,7 +80,7 @@ class ReceptionViewModel(app: Application) : AndroidViewModel(app) {
             }
             _busy.value = false
             _outcome.value = Event(out)
-            if (out is CounterOutcome.CheckIn && out.result is CheckInResult.Success) reloadAll()
+            if (out is CounterOutcome.CheckIn && out.result is CheckInResult.Success) refreshAll()
         }
     }
 
@@ -89,7 +95,7 @@ class ReceptionViewModel(app: Application) : AndroidViewModel(app) {
             }
             _busy.value = false
             _outcome.value = Event(out)
-            if (out is CounterOutcome.Reorder && out.result is ChangeResult.Success) reloadQueue()
+            if (out is CounterOutcome.Reorder && out.result is ChangeResult.Success) refreshQueue()
         }
     }
 }

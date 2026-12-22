@@ -11,6 +11,7 @@ import com.example.app_thongtinyte.core.ui.Event
 import com.example.app_thongtinyte.core.ui.FeedbackBanner
 import com.example.app_thongtinyte.core.ui.UiState
 import com.example.app_thongtinyte.core.ui.loadList
+import com.example.app_thongtinyte.core.ui.refreshQuietly
 import com.example.app_thongtinyte.data.model.Appointment
 import com.example.app_thongtinyte.data.model.Slot
 import com.example.app_thongtinyte.data.repository.BookingRules
@@ -67,6 +68,9 @@ class AppointmentsViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { _rules.value = cauHinh.bookingRules() }
         }
     }
+
+    /** Tải lại âm thầm lịch sắp tới (màn tự làm mới): thấy ngay số thứ tự / trạng thái do lễ tân và bác sĩ cập nhật. */
+    suspend fun refresh() = _state.refreshQuietly("Chưa có lịch khám", "Đặt lịch khám để nhận mã QR check-in.") { repo.upcoming(patientId) }
 
     fun announce(a: Announcement) { _announcement.value = Event(a) }
 

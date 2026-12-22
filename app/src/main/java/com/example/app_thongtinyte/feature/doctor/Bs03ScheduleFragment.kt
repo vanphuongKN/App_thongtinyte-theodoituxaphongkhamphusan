@@ -17,6 +17,8 @@ import com.example.app_thongtinyte.core.session.SessionManager
 import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.RowItem
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.applyQuietly
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.bindRow
 import com.example.app_thongtinyte.core.util.TimeUtil
 import com.example.app_thongtinyte.data.model.Doctor
@@ -40,6 +42,14 @@ class Bs03ViewModel(app: Application) : AndroidViewModel(app) {
     val state: LiveData<UiState<ScheduleData>> = _state
 
     init { load() }
+
+    /** Tải lại âm thầm (màn tự làm mới): không nháy Loading, lỗi thoáng qua không xóa dữ liệu đang hiển thị. */
+    suspend fun refresh() {
+        try {
+            val shift = kham.todayShift(doctorId)
+            _state.applyQuietly(UiState.Content(ScheduleData(dichVu.getDoctor(doctorId), shift.first, kham.scheduleToday(doctorId), lichLam.pendingContactCount(doctorId))))
+        } catch (_: DbException) { /* giữ dữ liệu cũ */ }
+    }
 
     fun load() {
         viewModelScope.launch {
@@ -81,6 +91,7 @@ class Bs03ScheduleFragment : Fragment() {
             b.state.render(st, onRetry = vm::load)
             if (st is UiState.Content) render(st.data)
         }
+        autoRefresh { vm.refresh() }
     }
 
     private fun render(d: ScheduleData) {
@@ -113,11 +124,6 @@ class Bs03ScheduleFragment : Fragment() {
         c.queueStatus == "WAITING" -> "Đã check-in · số ${c.queueNo}"
         c.queueStatus == "IN_PROGRESS" -> "Đang khám"
         else -> c.status?.label.orEmpty()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        vm.load()
     }
 
     override fun onDestroyView() { _b = null; super.onDestroyView() }

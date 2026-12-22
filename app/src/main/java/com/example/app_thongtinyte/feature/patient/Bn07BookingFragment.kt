@@ -12,6 +12,7 @@ import com.example.app_thongtinyte.R
 import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.FeedbackBanner
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.util.formatVnd
 import com.example.app_thongtinyte.data.model.PregnancyProfile
 import com.example.app_thongtinyte.data.repository.BookingResult
@@ -48,6 +49,7 @@ class Bn07BookingFragment : Fragment() {
         }
         vm.slots.observe(viewLifecycleOwner) { b.slotPicker.setSlots(it, vm.selectedSlotId) }
         vm.booking.observe(viewLifecycleOwner) { render(it) }
+        autoRefresh { vm.refreshSlots() }
     }
 
     private fun renderForm(f: BookingForm) {

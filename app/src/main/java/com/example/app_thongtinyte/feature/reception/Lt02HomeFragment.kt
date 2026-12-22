@@ -10,6 +10,7 @@ import com.example.app_thongtinyte.R
 import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.RowItem
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.bindRow
 import com.example.app_thongtinyte.core.util.TimeUtil
 import com.example.app_thongtinyte.databinding.FragmentLt02HomeBinding
@@ -44,7 +45,7 @@ class Lt02HomeFragment : Fragment() {
 
         vm.today.observe(viewLifecycleOwner) { renderToday(it) }
         vm.queue.observe(viewLifecycleOwner) { renderHero() }
-        if (savedInstanceState == null) vm.reloadAll()
+        autoRefresh { vm.refreshAll() }
         renderHero()
     }
 

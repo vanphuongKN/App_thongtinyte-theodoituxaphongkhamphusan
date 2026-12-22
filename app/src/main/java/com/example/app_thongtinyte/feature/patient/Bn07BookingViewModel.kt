@@ -94,6 +94,16 @@ class Bn07BookingViewModel(app: Application, handle: SavedStateHandle) : Android
         }
     }
 
+    /** Tải lại âm thầm khung giờ (màn tự làm mới): khung vừa có máy khác đặt sẽ mờ đi, không phải chờ đến lúc bấm xác nhận. */
+    suspend fun refreshSlots() {
+        try {
+            val rules = cauHinh.bookingRules()
+            val from = System.currentTimeMillis() + rules.minBookingHours * 3_600_000L
+            val fresh = khungGio.slots(doctorId, from, from + 14 * 86_400_000L)
+            if (fresh != _slots.value) _slots.value = fresh
+        } catch (_: DbException) { /* giữ danh sách cũ */ }
+    }
+
     fun book(reason: String?) {
         val profile = selectedProfileId ?: return
         val slot = selectedSlotId ?: return

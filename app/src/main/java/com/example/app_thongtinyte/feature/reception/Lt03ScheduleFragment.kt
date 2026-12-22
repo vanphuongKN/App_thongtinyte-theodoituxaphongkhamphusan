@@ -16,6 +16,8 @@ import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.RowAdapter
 import com.example.app_thongtinyte.core.ui.RowItem
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.applyQuietly
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.loadList
 import com.example.app_thongtinyte.core.util.TimeUtil
 import com.example.app_thongtinyte.data.model.CounterAppointment
@@ -43,6 +45,13 @@ class Lt03ViewModel(private val repo: TiepNhanRepository = TiepNhanRepository())
     }
 
     fun fetch() { job?.cancel(); job = viewModelScope.launch { load() } }
+
+    /** Tải lại âm thầm với từ khóa hiện tại (màn tự làm mới); bỏ kết quả nếu người dùng vừa đổi từ khóa. */
+    suspend fun refresh() {
+        val q = query
+        val fresh = loadList("Không có lịch phù hợp", "Thử mã lịch, tên hoặc số điện thoại khác.") { repo.search(q) }
+        if (q == query) _state.applyQuietly(fresh)
+    }
 
     private suspend fun load() {
         _state.value = UiState.Loading
@@ -76,6 +85,7 @@ class Lt03ScheduleFragment : Fragment() {
         b.rv.adapter = adapter
         b.etSearch.doAfterTextChanged { vm.search(it?.toString().orEmpty()) }
         b.btnBookFor.setOnClickListener { host.show(Lt05PatientsFragment()) }
+        autoRefresh { vm.refresh() }   // thấy lịch do máy khác đặt / hủy / check-in; cũng chạy ngay khi quay lại màn
 
         vm.state.observe(viewLifecycleOwner) { st ->
             val ok = b.state.render(st, onRetry = vm::fetch)
@@ -92,11 +102,6 @@ class Lt03ScheduleFragment : Fragment() {
         icon = R.drawable.ic_cal,
         warn = a.late,
     )
-
-    override fun onResume() {
-        super.onResume()
-        vm.fetch()
-    }
 
     override fun onDestroyView() { _b = null; super.onDestroyView() }
 }
