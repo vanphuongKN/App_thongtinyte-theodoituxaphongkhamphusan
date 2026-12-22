@@ -1,0 +1,20 @@
+# Sao chép tệp này thành db.properties (cùng thư mục) rồi điền thông tin. db.properties KHÔNG được commit.
+#
+# --- Supabase (dùng chung cho cả nhóm) ---
+# Supabase → Project Settings → Database → Connection string → chọn "Session pooler" (hỗ trợ IPv4).
+#   Host dạng:  aws-0-<vùng>.pooler.supabase.com   Cổng: 5432
+#   User dạng:  antam_app.<project-ref>            (role antam_app do supabase_schema.sql tạo)
+db.host=aws-0-ap-southeast-1.pooler.supabase.com
+db.port=5432
+db.name=postgres
+db.user=antam_app.your-project-ref
+db.password=mat-khau-cua-role-antam_app
+db.sslmode=require
+
+# --- PostgreSQL chạy trên máy (kiểm thử cục bộ) ---
+# db.host=127.0.0.1     (máy ảo/điện thoại: chạy  adb reverse tcp:5432 tcp:5432)
+# db.port=5432
+# db.name=clinic
+# db.user=antam_app
+# db.password=...
+# db.sslmode=disable
