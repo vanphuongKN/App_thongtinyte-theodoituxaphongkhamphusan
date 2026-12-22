@@ -206,7 +206,7 @@ class BusinessFlowsSqlIntegrationTest {
         assertTrue("First assign must succeed: $assign1", assign1 is AdminResult.Done)
         // Verify ThoiDiemBatDau is stored in true UTC (within 60s of now, NOT shifted -7 hours!)
         val assignedAtUtc = DbHelper.queryOne(
-            "SELECT TOP 1 DATEDIFF(SECOND, ThoiDiemBatDau, SYSUTCDATETIME()) FROM dbo.PhanCongBacSi WHERE MaHoSoThaiKy = ? AND ThoiDiemKetThuc IS NULL", profileId
+            "SELECT TOP 1 CAST(EXTRACT(EPOCH FROM (SYSUTCDATETIME() - ThoiDiemBatDau)) AS INT) FROM dbo.PhanCongBacSi WHERE MaHoSoThaiKy = ? AND ThoiDiemKetThuc IS NULL", profileId
         ) { it.getInt(1) }!!
         assertTrue("PhanCongBacSi.ThoiDiemBatDau must be accurate UTC (drift was ${assignedAtUtc}s)", kotlin.math.abs(assignedAtUtc) < 60)
         Thread.sleep(1100) // > 1 second for DATETIME2(0) precision
@@ -272,7 +272,8 @@ class BusinessFlowsSqlIntegrationTest {
         var candidateMin = ((nowVnMin + 130) / 10) * 10
         while (candidateMin <= 23 * 60 + 20) {
             val candUtc = TimeUtil.startOfTodayVn() + candidateMin * 60_000L
-            if (candUtc !in existingTodayStarts) break
+            // khung mới dài 30 phút: không được chồng lên khung đã có (kể cả khung do lần chạy thử trước để lại)
+            if (existingTodayStarts.none { kotlin.math.abs(it - candUtc) < 30 * 60_000L }) break
             candidateMin += 1
         }
         val useSlotStartUtc: Long
