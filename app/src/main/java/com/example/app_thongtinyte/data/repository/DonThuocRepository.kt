@@ -171,7 +171,7 @@ class DonThuocRepository(private val nhatKy: NhatKyRepository = NhatKyRepository
             tx.execute(
                 """INSERT dbo.ChiTietDonThuoc (MaChiTietDonThuoc, MaDonThuoc, MaThuoc, TenThuocLucKe, HamLuongLucKe, DangBaoCheLucKe, DonViTinhLucKe,
                        LieuDung, DuongDung, HuongDanSuDung, SoLuong, NgayBatDau, NgayKetThuc, SoLanMoiNgay)
-                   SELECT 'CT-' + REPLACE(CAST(NEWID() AS VARCHAR(36)),'-',''), ?, MaThuoc, TenThuocLucKe, HamLuongLucKe, DangBaoCheLucKe, DonViTinhLucKe,
+                   SELECT 'CT-' || REPLACE(CAST(NEWID() AS VARCHAR(36)),'-',''), ?, MaThuoc, TenThuocLucKe, HamLuongLucKe, DangBaoCheLucKe, DonViTinhLucKe,
                        LieuDung, DuongDung, HuongDanSuDung, SoLuong, NgayBatDau, NgayKetThuc, SoLanMoiNgay
                    FROM dbo.ChiTietDonThuoc WHERE MaDonThuoc = ?""", newId, issued[0]
             )

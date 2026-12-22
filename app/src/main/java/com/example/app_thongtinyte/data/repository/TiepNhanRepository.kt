@@ -158,8 +158,10 @@ class TiepNhanRepository(
             return CheckInResult.NotAllowed("Lịch hẹn không phải hôm nay (${TimeUtil.formatDate(start)}).")
 
         val today = DateUtil.todayVn().let { d -> DateUtil.fromEpochDay(d).let { "%04d-%02d-%02d".format(it.year, it.month, it.day) } }
+        // nhiều quầy lễ tân check-in cùng lúc cho một bác sĩ: khóa theo (bác sĩ, ngày) để mỗi người nhận một số khác nhau
+        tx.lock("HANGDOI:$doctorId:$today")
         val next = tx.query(
-            "SELECT ISNULL(MAX(SoThuTu), 0) + 1 FROM dbo.HangDoiKham WITH (UPDLOCK, HOLDLOCK) WHERE MaBacSi = ? AND NgayXepHang = ?",
+            "SELECT COALESCE(MAX(SoThuTu), 0) + 1 FROM dbo.HangDoiKham WHERE MaBacSi = ? AND NgayXepHang = ?",
             doctorId, today
         ) { it.getInt(1) }.first()
 

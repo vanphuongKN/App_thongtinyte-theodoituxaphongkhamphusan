@@ -33,10 +33,10 @@ class LichLamViecRepository(
         val to = from + days * 86_400_000L
         val out = HashMap<Pair<String, Long>, Int>()
         DbHelper.query(
-            """SELECT MaBacSi, DATEDIFF(DAY, '1970-01-01', CONVERT(DATE, DATEADD(HOUR, 7, ThoiDiemBatDau))) AS NgayEpoch, COUNT(*) AS SoKhung
+            """SELECT MaBacSi, (CAST(ThoiDiemBatDau + interval '7 hours' AS date) - DATE '1970-01-01') AS NgayEpoch, COUNT(*) AS SoKhung
                FROM dbo.KhungGioKham
                WHERE BiKhoa = 0 AND ThoiDiemBatDau >= ? AND ThoiDiemBatDau < ?
-               GROUP BY MaBacSi, CONVERT(DATE, DATEADD(HOUR, 7, ThoiDiemBatDau))""",
+               GROUP BY MaBacSi, CAST(ThoiDiemBatDau + interval '7 hours' AS date)""",
             Timestamp(from), Timestamp(to)
         ) {
             out[it.getString(1) to it.getLong(2)] = it.getInt(3)
@@ -79,8 +79,9 @@ class LichLamViecRepository(
                 val s = startMin + i * lengthMin
                 val start = base + s * 60_000L
                 val end = start + lengthMin * 60_000L
+                tx.lock("KHUNGGIO:$doctorId")   // hai quản trị viên cùng tạo khung giờ cho một bác sĩ: xếp hàng lần lượt
                 val overlap = tx.query(
-                    "SELECT COUNT(*) FROM dbo.KhungGioKham WITH (UPDLOCK, HOLDLOCK) WHERE MaBacSi = ? AND ThoiDiemBatDau < ? AND ThoiDiemKetThuc > ?",
+                    "SELECT COUNT(*) FROM dbo.KhungGioKham WHERE MaBacSi = ? AND ThoiDiemBatDau < ? AND ThoiDiemKetThuc > ?",
                     doctorId, Timestamp(end), Timestamp(start)
                 ) { it.getInt(1) }.first()
                 if (overlap > 0) { skipped++; continue }

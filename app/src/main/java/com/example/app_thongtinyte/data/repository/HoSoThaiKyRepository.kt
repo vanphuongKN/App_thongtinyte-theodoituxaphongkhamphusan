@@ -45,7 +45,8 @@ class HoSoThaiKyRepository(private val nhatKy: NhatKyRepository = NhatKyReposito
         val id = Ids.next("HS")
         DbHelper.transaction { tx ->
             // một mẹ chỉ có MỘT thai kỳ đang theo dõi: phải kết thúc hồ sơ cũ (đã sinh / kết thúc thai kỳ) trước khi mở hồ sơ mới
-            val active = tx.query("SELECT COUNT(*) FROM dbo.HoSoThaiKy WITH (UPDLOCK, HOLDLOCK) WHERE MaBenhNhan = ? AND TrangThai = 'ACTIVE'", patientId) { it.getInt(1) }.first()
+            tx.lock("HOSO:$patientId")   // hai máy cùng tạo hồ sơ cho một mẹ: người đến sau chờ rồi thấy hồ sơ đã có
+            val active = tx.query("SELECT COUNT(*) FROM dbo.HoSoThaiKy WHERE MaBenhNhan = ? AND TrangThai = 'ACTIVE'", patientId) { it.getInt(1) }.first()
             if (active > 0) throw DbException(ACTIVE_EXISTS_MESSAGE, DbException.Kind.CONSTRAINT)
             tx.execute(
                 """INSERT dbo.HoSoThaiKy (MaHoSoThaiKy, MaBenhNhan, TenHoSo, NgayDauKyKinhCuoi, NgayDuSinh,

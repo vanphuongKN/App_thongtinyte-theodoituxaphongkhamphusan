@@ -115,7 +115,7 @@ class HoanPhiRepository(
 
     suspend fun cancel(patientId: String, id: String): Result = DbHelper.transaction { tx ->
         val n = tx.execute(
-            """UPDATE r SET TrangThai = 'CANCELLED' FROM dbo.YeuCauHoanPhi r WHERE r.MaHoanPhi = ? AND r.MaNguoiYeuCau = ? AND r.TrangThai = 'REQUESTED'""", id, patientId
+            """UPDATE dbo.YeuCauHoanPhi SET TrangThai = 'CANCELLED' WHERE MaHoanPhi = ? AND MaNguoiYeuCau = ? AND TrangThai = 'REQUESTED'""", id, patientId
         )
         if (n == 0) return@transaction Result.NotAllowed("Chỉ hủy được yêu cầu chưa được xử lý.")
         nhatKy.logIn(tx, patientId, "YeuCauHoanPhi", id, "CANCEL")
