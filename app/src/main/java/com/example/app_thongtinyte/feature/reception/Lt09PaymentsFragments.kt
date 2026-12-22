@@ -35,7 +35,7 @@ class Lt09InvoicesFragment : PageFragment<List<InvoiceView>>() {
         p.hero(getString(R.string.lt09_hero_label), getString(R.string.lt09_hero_title), getString(R.string.lt09_hero_sub), icon = R.drawable.ic_card)
         if (data.isEmpty()) p.row(getString(R.string.lt09_none_title), getString(R.string.lt09_none_sub), R.drawable.ic_card)
         data.forEach { inv ->
-            val state = if (inv.paid) getString(R.string.bn12_paid) else if (inv.pending != null) getString(R.string.bn12_pending) else getString(R.string.lt09_unpaid)
+            val state = if (inv.refunded) getString(R.string.bn12_refunded) else if (inv.paid) getString(R.string.bn12_paid) else if (inv.pending != null) getString(R.string.bn12_pending) else getString(R.string.lt09_unpaid)
             p.row(getString(R.string.lt09_row_title, inv.number, inv.patientName), getString(R.string.lt09_row_sub, state, formatVnd(inv.amount)), R.drawable.ic_card, warn = !inv.paid) {
                 host.show(Lt09InvoiceFragment.newInstance(inv.appointmentId))
             }
@@ -57,7 +57,7 @@ class Lt09InvoiceFragment : PageFragment<InvoiceView>() {
     }
 
     override fun render(data: InvoiceView, p: PageScope) {
-        val state = if (data.paid) getString(R.string.bn12_paid) else getString(R.string.lt09_unpaid)
+        val state = if (data.refunded) getString(R.string.bn12_refunded) else if (data.paid) getString(R.string.bn12_paid) else getString(R.string.lt09_unpaid)
         p.hero(getString(R.string.lt09_hero_label), getString(R.string.lt09_hero_title), getString(R.string.lt09_hero_sub), pill = state, icon = R.drawable.ic_card)
         p.row("${data.number} · ${data.patientName}", state, R.drawable.ic_card)
         p.row(data.serviceName, "${data.appointmentCode} · 01 dịch vụ × ${formatVnd(data.amount)}", R.drawable.ic_steth)

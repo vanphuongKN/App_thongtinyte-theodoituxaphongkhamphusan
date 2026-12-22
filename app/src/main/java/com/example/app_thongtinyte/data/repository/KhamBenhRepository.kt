@@ -117,16 +117,22 @@ class KhamBenhRepository(
     // ------------------------------------------------------------------ hoàn tất ca
 
     /** Kết quả kiểm tra trước khi hoàn tất (BS09 hiển thị trước nút "Hoàn tất ca khám"). */
-    data class CompletionCheck(val signedRecord: Boolean, val draftPrescription: Boolean, val issuedPrescription: Boolean, val invoiceAmount: Long)
+    data class CompletionCheck(
+        val signedRecord: Boolean,
+        val draftPrescription: Boolean,
+        val issuedPrescription: Boolean,
+        val invoiceAmount: Long,
+        val draftRecord: Boolean = false,
+    )
 
     suspend fun completionCheck(doctorId: String, appointmentId: String): CompletionCheck? {
         val c = case(doctorId, appointmentId) ?: return null
-        val signed = DbHelper.queryOne("SELECT COUNT(*) FROM dbo.BenhAn WHERE MaLichKham = ? AND TrangThai = 'SIGNED'", appointmentId) { it.getInt(1) } ?: 0
+        val recStates = DbHelper.query("SELECT TrangThai FROM dbo.BenhAn WHERE MaLichKham = ? AND TrangThai IN ('DRAFT','SIGNED')", appointmentId) { it.getString(1) }
         val rx = DbHelper.query(
             """SELECT d.TrangThai FROM dbo.DonThuoc d JOIN dbo.BenhAn b ON b.MaBenhAn = d.MaBenhAn
                WHERE b.MaLichKham = ? AND d.TrangThai IN ('DRAFT','ISSUED')""", appointmentId
         ) { it.getString(1) }
-        return CompletionCheck(signed > 0, "DRAFT" in rx, "ISSUED" in rx, c.price)
+        return CompletionCheck("SIGNED" in recStates, "DRAFT" in rx, "ISSUED" in rx, c.price, draftRecord = "DRAFT" in recStates)
     }
 
     /**
@@ -145,6 +151,8 @@ class KhamBenhRepository(
 
         if (tx.query("SELECT COUNT(*) FROM dbo.BenhAn WHERE MaLichKham = ? AND TrangThai = 'SIGNED'", appointmentId) { it.getInt(1) }.first() == 0)
             return@transaction CompleteResult.NotAllowed("Cần xác nhận kết quả khám (có kết luận) trước khi hoàn tất.")
+        if (tx.query("SELECT COUNT(*) FROM dbo.BenhAn WHERE MaLichKham = ? AND TrangThai = 'DRAFT'", appointmentId) { it.getInt(1) }.first() > 0)
+            return@transaction CompleteResult.NotAllowed("Kết quả khám đang có bản nháp điều chỉnh chưa xác nhận. Hãy xác nhận trước khi hoàn tất.")
         if (tx.query(
                 """SELECT COUNT(*) FROM dbo.DonThuoc d JOIN dbo.BenhAn b ON b.MaBenhAn = d.MaBenhAn
                    WHERE b.MaLichKham = ? AND d.TrangThai = 'DRAFT'""", appointmentId
@@ -163,12 +171,12 @@ class KhamBenhRepository(
         }
 
         tx.execute("UPDATE dbo.LichKham SET TrangThai = 'COMPLETED', ThoiDiemHoanTat = SYSUTCDATETIME() WHERE MaLichKham = ?", appointmentId)
-        val queueId = tx.query("SELECT MaLuotCho FROM dbo.HangDoiKham WHERE MaLichKham = ?", appointmentId) { it.getString(1) }.firstOrNull()
-        if (queueId != null) {
-            tx.execute("UPDATE dbo.HangDoiKham SET TrangThai = 'DONE' WHERE MaLuotCho = ?", queueId)
+        val queueRow = tx.query("SELECT MaLuotCho, MucUuTien FROM dbo.HangDoiKham WHERE MaLichKham = ?", appointmentId) { it.getString(1) to it.getInt(2) }.firstOrNull()
+        if (queueRow != null) {
+            tx.execute("UPDATE dbo.HangDoiKham SET TrangThai = 'DONE' WHERE MaLuotCho = ?", queueRow.first)
             tx.execute(
                 """INSERT dbo.LichSuHangDoi (MaLichSu, MaLuotCho, MucUuTienCu, MucUuTienMoi, TrangThaiCu, TrangThaiMoi, LyDo, MaNguoiThayDoi)
-                   VALUES (?,?,0,0,'IN_PROGRESS','DONE',N'Hoàn tất ca khám',?)""", Ids.next("LH"), queueId, doctorId
+                   VALUES (?,?,?,?,'IN_PROGRESS','DONE',N'Hoàn tất ca khám',?)""", Ids.next("LH"), queueRow.first, queueRow.second, queueRow.second, doctorId
             )
         }
         tx.execute(

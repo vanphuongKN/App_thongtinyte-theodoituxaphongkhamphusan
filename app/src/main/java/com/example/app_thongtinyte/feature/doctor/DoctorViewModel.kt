@@ -11,6 +11,7 @@ import com.example.app_thongtinyte.core.ui.Event
 import com.example.app_thongtinyte.core.ui.Notice
 import com.example.app_thongtinyte.core.ui.UiState
 import com.example.app_thongtinyte.core.ui.loadList
+import com.example.app_thongtinyte.core.ui.refreshQuietly
 import com.example.app_thongtinyte.data.model.Doctor
 import com.example.app_thongtinyte.data.model.DoctorCase
 import com.example.app_thongtinyte.data.model.PregnancyProfile
@@ -58,7 +59,7 @@ class DoctorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun reloadAll() { reloadInfo(); reloadQueue(); reloadProfiles() }
 
-    private fun reloadInfo() {
+    fun reloadInfo() {
         viewModelScope.launch {
             runCatching {
                 _doctor.value = dichVu.getDoctor(doctorId)
@@ -72,6 +73,16 @@ class DoctorViewModel(app: Application) : AndroidViewModel(app) {
             _queue.value = UiState.Loading
             _queue.value = loadList("Chưa có lượt chờ", "Đợi lễ tân tiếp nhận lượt tiếp theo.") { kham.queue(doctorId) }
         }
+    }
+
+    /** Tải lại âm thầm hàng đợi + ca làm (màn tự làm mới): không nháy Loading, lỗi thoáng qua không xóa dữ liệu đang hiển thị. */
+    suspend fun refreshQueue() = _queue.refreshQuietly("Chưa có lượt chờ", "Đợi lễ tân tiếp nhận lượt tiếp theo.") { kham.queue(doctorId) }
+
+    suspend fun refreshInfo() {
+        try {
+            val shift = kham.todayShift(doctorId)
+            if (_shift.value != shift) _shift.value = shift
+        } catch (_: DbException) { /* giữ dữ liệu cũ */ }
     }
 
     fun reloadProfiles() {
@@ -94,7 +105,7 @@ class DoctorViewModel(app: Application) : AndroidViewModel(app) {
             }
             _busy.value = false
             _start.value = Event(out)
-            if (out.result is StartResult.Started) reloadQueue()
+            if (out.result is StartResult.Started) refreshQueue()
         }
     }
 }

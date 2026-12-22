@@ -27,6 +27,23 @@ class LichLamViecRepository(
     private val nhatKy: NhatKyRepository = NhatKyRepository(),
     private val thongBao: ThongBaoRepository = ThongBaoRepository(),
 ) {
+    /** Đếm nhanh số khung giờ đang mở theo từng (MaBacSi, epochDay VN) trong [days] ngày từ [startDayEpoch] bằng 1 truy vấn. */
+    suspend fun openSlotCounts(startDayEpoch: Long, days: Int): Map<Pair<String, Long>, Int> {
+        val from = dayStartUtc(startDayEpoch)
+        val to = from + days * 86_400_000L
+        val out = HashMap<Pair<String, Long>, Int>()
+        DbHelper.query(
+            """SELECT MaBacSi, (CAST(ThoiDiemBatDau + interval '7 hours' AS date) - DATE '1970-01-01') AS NgayEpoch, COUNT(*) AS SoKhung
+               FROM dbo.KhungGioKham
+               WHERE BiKhoa = 0 AND ThoiDiemBatDau >= ? AND ThoiDiemBatDau < ?
+               GROUP BY MaBacSi, CAST(ThoiDiemBatDau + interval '7 hours' AS date)""",
+            Timestamp(from), Timestamp(to)
+        ) {
+            out[it.getString(1) to it.getLong(2)] = it.getInt(3)
+        }
+        return out
+    }
+
     /** Khung giờ của bác sĩ trong một ngày (giờ VN), kèm trạng thái khóa và số lịch đang chiếm chỗ. */
     suspend fun slotsOfDay(doctorId: String, dayEpoch: Long): List<WorkSlot> {
         val from = dayStartUtc(dayEpoch)
@@ -53,7 +70,7 @@ class LichLamViecRepository(
         if (count > 48) return GenerateResult.NotAllowed("Mỗi lần chỉ lập tối đa 48 khung.")
 
         return DbHelper.transaction { tx ->
-            if (tx.query("SELECT 1 FROM dbo.BacSi WHERE MaBacSi = ? AND DangHoatDong = 1", doctorId) { it.getInt(1) }.isEmpty())
+            if (tx.query("SELECT 1 FROM dbo.BacSi b JOIN dbo.NguoiDung n ON n.MaNguoiDung = b.MaBacSi WHERE b.MaBacSi = ? AND b.DangHoatDong = 1 AND n.TrangThai = 'ACTIVE'", doctorId) { it.getInt(1) }.isEmpty())
                 return@transaction GenerateResult.NotAllowed("Không tìm thấy bác sĩ.")
             val base = dayStartUtc(dayEpoch)
             val ymd = DateUtil.fromEpochDay(dayEpoch)
@@ -62,8 +79,9 @@ class LichLamViecRepository(
                 val s = startMin + i * lengthMin
                 val start = base + s * 60_000L
                 val end = start + lengthMin * 60_000L
+                tx.lock("KHUNGGIO:$doctorId")   // hai quản trị viên cùng tạo khung giờ cho một bác sĩ: xếp hàng lần lượt
                 val overlap = tx.query(
-                    "SELECT COUNT(*) FROM dbo.KhungGioKham WITH (UPDLOCK, HOLDLOCK) WHERE MaBacSi = ? AND ThoiDiemBatDau < ? AND ThoiDiemKetThuc > ?",
+                    "SELECT COUNT(*) FROM dbo.KhungGioKham WHERE MaBacSi = ? AND ThoiDiemBatDau < ? AND ThoiDiemKetThuc > ?",
                     doctorId, Timestamp(end), Timestamp(start)
                 ) { it.getInt(1) }.first()
                 if (overlap > 0) { skipped++; continue }
@@ -114,7 +132,7 @@ class LichLamViecRepository(
                 thongBao.createIn(
                     tx, r[2]!!, ThongBaoType.APPOINTMENT, "Lịch khám có thay đổi",
                     "Phòng khám sẽ liên hệ để thống nhất lịch mới. Lịch cũ được giữ cho đến khi mẹ đồng ý đổi.",
-                    dedupKey = "LK-LOCK-${r[0]}", lichKhamId = r[0]
+                    dedupKey = "LK-LOCK-${r[0]}-$slotId", lichKhamId = r[0]
                 )
             }
             nhatKy.logIn(tx, adminId, "KhungGioKham", slotId, "LOCK", reason = reason.trim(), newData = mapOf("lich_bi_anh_huong" to rows.size))

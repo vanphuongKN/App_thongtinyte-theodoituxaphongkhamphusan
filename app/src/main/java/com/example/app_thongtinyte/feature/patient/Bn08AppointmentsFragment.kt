@@ -20,6 +20,7 @@ import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.SectionBuilder
 import com.example.app_thongtinyte.core.ui.Tone
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.util.DateUtil
 import com.example.app_thongtinyte.core.util.QrUtil
 import com.example.app_thongtinyte.core.util.TimeUtil
@@ -64,6 +65,7 @@ class Bn08AppointmentsFragment : Fragment() {
             a.openAppointmentId?.let { AppointmentDetailSheet.show(parentFragmentManager, it) }
         }
         if (savedInstanceState == null) vm.reload()
+        autoRefresh { vm.refresh() }   // thấy số thứ tự / trạng thái vừa được lễ tân & bác sĩ cập nhật
     }
 
     override fun onResume() { super.onResume(); loadExtras() }

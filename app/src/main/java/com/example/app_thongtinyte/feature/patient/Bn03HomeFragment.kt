@@ -27,6 +27,7 @@ import com.example.app_thongtinyte.core.notify.AppointmentReminder
 import com.example.app_thongtinyte.core.notify.NoticePush
 import com.example.app_thongtinyte.core.session.SessionManager
 import com.example.app_thongtinyte.core.ui.BaseRoleActivity
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.UiState
 import com.example.app_thongtinyte.core.ui.infoSheet
 import com.example.app_thongtinyte.core.util.DateUtil
@@ -66,6 +67,7 @@ class Bn03HomeFragment : Fragment() {
     private val host get() = requireActivity() as BaseRoleActivity
     private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private var extras: HomeExtras? = null
+    private var extrasProfileId: String? = null
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         _b = FragmentBn03HomeBinding.inflate(i, c, false)
@@ -83,9 +85,14 @@ class Bn03HomeFragment : Fragment() {
         }
 
         pregnancy.state.observe(viewLifecycleOwner) { renderPregnancy(it); rebuild() }
-        pregnancy.selectedId.observe(viewLifecycleOwner) { pregnancy.selected()?.let { p -> b.hero.bind(p, home = true); renderMilestone(p) }; rebuild() }
+        pregnancy.selectedId.observe(viewLifecycleOwner) { id ->
+            pregnancy.selected()?.let { p -> b.hero.bind(p, home = true); renderMilestone(p) }
+            if (id != null && id != extrasProfileId) refreshExtras()
+            rebuild()
+        }
         appointments.state.observe(viewLifecycleOwner) { rebuild() }
         if (savedInstanceState == null) { pregnancy.reload(); appointments.reload() }
+        autoRefresh { appointments.refresh() }
     }
 
     override fun onResume() {
@@ -124,6 +131,7 @@ class Bn03HomeFragment : Fragment() {
                     metrics = TheoDoiRepository().metrics(uid, profile)
                 }
                 extras = HomeExtras(unread, med, metrics)
+                extrasProfileId = profile
                 _b?.brand?.setUnread(unread.size)
                 rebuild()
             } catch (_: DbException) { /* không có mạng: giữ nguyên, lần mở sau sẽ thử lại */ }

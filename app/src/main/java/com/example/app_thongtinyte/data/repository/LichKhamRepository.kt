@@ -52,6 +52,8 @@ class LichKhamRepository(
         val rules = cauHinh.bookingRules()
         return try {
             DbHelper.transaction { tx ->
+                // 0) cùng một mẹ đặt từ hai máy cùng lúc: xếp hàng lần lượt để kiểm tra trùng giờ / giới hạn lịch luôn đúng
+                tx.lock("DATLICH:$patientId")
                 // 1) hồ sơ phải thuộc đúng bệnh nhân và còn hoạt động
                 if (tx.query("SELECT 1 FROM dbo.HoSoThaiKy WHERE MaHoSoThaiKy = ? AND MaBenhNhan = ? AND TrangThai = 'ACTIVE'",
                         profileId, patientId) { it.getInt(1) }.isEmpty())
@@ -166,6 +168,7 @@ class LichKhamRepository(
         val rules = cauHinh.bookingRules()
         return try {
             DbHelper.transaction { tx ->
+                tx.lock("DATLICH:$patientId")
                 val cur = tx.query(
                     """SELECT l.MaKhungGio, l.TrangThai, k.ThoiDiemBatDau
                        FROM dbo.LichKham l JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = l.MaHoSoThaiKy

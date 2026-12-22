@@ -39,7 +39,7 @@ class TiepNhanQuayRepository(
         SELECT n.MaNguoiDung, n.HoTen, n.SoDienThoai, n.NgaySinh, n.TrangThai,
                h.MaHoSoThaiKy AS MaHoSo, h.TenHoSo, h.MaBacSiXacNhan
         FROM dbo.NguoiDung n
-        OUTER APPLY (SELECT TOP 1 * FROM dbo.HoSoThaiKy x WHERE x.MaBenhNhan = n.MaNguoiDung AND x.TrangThai = 'ACTIVE' ORDER BY x.ThoiDiemTao DESC) h
+        LEFT JOIN LATERAL (SELECT * FROM dbo.HoSoThaiKy x WHERE x.MaBenhNhan = n.MaNguoiDung AND x.TrangThai = 'ACTIVE' ORDER BY x.ThoiDiemTao DESC LIMIT 1) h ON true
         WHERE n.VaiTro = 'PATIENT'
     """
 
@@ -73,7 +73,7 @@ class TiepNhanQuayRepository(
         val p = phone.replace(" ", "")
         val bd = birthDay?.let(::iso)
         return DbHelper.query(
-            "SELECT TOP 5 * FROM (" + patientSelect + " AND (n.SoDienThoai = ? OR (n.HoTen = ? AND ? IS NOT NULL AND n.NgaySinh = ?))) x",
+            "SELECT TOP 5 * FROM (" + patientSelect + " AND (n.SoDienThoai = ? OR (n.HoTen = ? AND CAST(? AS DATE) IS NOT NULL AND n.NgaySinh = CAST(? AS DATE)))) x",
             p, name.trim(), bd, bd
         ) { it.toPatient() }
     }

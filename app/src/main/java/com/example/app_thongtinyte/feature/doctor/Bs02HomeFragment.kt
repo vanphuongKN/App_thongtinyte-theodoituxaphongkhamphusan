@@ -10,6 +10,7 @@ import com.example.app_thongtinyte.R
 import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.RowItem
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.bindRow
 import com.example.app_thongtinyte.core.util.PregnancyUtil
 import com.example.app_thongtinyte.core.util.TimeUtil
@@ -41,7 +42,8 @@ class Bs02HomeFragment : Fragment() {
         vm.queue.observe(viewLifecycleOwner) { render() }
         vm.profiles.observe(viewLifecycleOwner) { render() }
         vm.notice.observe(viewLifecycleOwner) { ev -> ev?.consume()?.let { b.banner.show(it.type, it.title, it.message) } }
-        if (savedInstanceState == null) vm.reloadAll()
+        if (savedInstanceState == null) { vm.reloadInfo(); vm.reloadProfiles() }
+        autoRefresh { vm.refreshQueue(); vm.refreshInfo() }   // số người đang chờ luôn mới
         render()
     }
 

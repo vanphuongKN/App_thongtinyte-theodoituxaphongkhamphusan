@@ -112,8 +112,10 @@ fun Fragment.formSheet(
                 FormField.Kind.NUMBER -> InputType.TYPE_CLASS_NUMBER
                 FormField.Kind.PHONE -> InputType.TYPE_CLASS_PHONE
                 FormField.Kind.EMAIL -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                FormField.Kind.PASSWORD -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 else -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             }
+            if (f.kind == FormField.Kind.PASSWORD) (fb.root as TextInputLayout).endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
             if (f.kind == FormField.Kind.MULTILINE) { fb.et.minLines = 3; fb.et.maxLines = 8 }
             inputs += (fb.root as TextInputLayout) to fb.et
             h.content.addView(fb.root)

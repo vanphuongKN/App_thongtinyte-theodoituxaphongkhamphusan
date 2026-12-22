@@ -61,7 +61,7 @@ class QuanTriRepository(
     suspend fun setServiceActive(adminId: String, id: String, active: Boolean): AdminResult = toggle(adminId, "DichVu", "MaDichVu", id, active)
 
     suspend fun doctorLinks(serviceId: String): List<DoctorLink> = DbHelper.query(
-        """SELECT b.MaBacSi, n.HoTen, CASE WHEN x.DangHoatDong = 1 THEN 1 ELSE 0 END FROM dbo.BacSi b JOIN dbo.NguoiDung n ON n.MaNguoiDung = b.MaBacSi
+        """SELECT b.MaBacSi, n.HoTen, CASE WHEN x.DangHoatDong = 1 THEN 1 ELSE 0 END FROM dbo.BacSi b JOIN dbo.NguoiDung n ON n.MaNguoiDung = b.MaBacSi AND n.TrangThai = 'ACTIVE'
            LEFT JOIN dbo.DichVuBacSi x ON x.MaBacSi = b.MaBacSi AND x.MaDichVu = ? WHERE b.DangHoatDong = 1 ORDER BY n.HoTen""", serviceId
     ) { DoctorLink(it.getString(1), it.getString(2), it.getInt(3) == 1) }
 
@@ -131,14 +131,16 @@ class QuanTriRepository(
     suspend fun assign(adminId: String, profileId: String, doctorId: String, reason: String): AdminResult {
         if (reason.isBlank()) return AdminResult.NotAllowed("Nhập lý do phân công.")
         return DbHelper.transaction { tx ->
-            if (tx.query("SELECT 1 FROM dbo.BacSi WHERE MaBacSi = ? AND DangHoatDong = 1", doctorId) { it.getInt(1) }.isEmpty()) return@transaction AdminResult.NotAllowed("Bác sĩ không còn hoạt động.")
+            if (tx.query("SELECT 1 FROM dbo.BacSi b JOIN dbo.NguoiDung n ON n.MaNguoiDung = b.MaBacSi WHERE b.MaBacSi = ? AND b.DangHoatDong = 1 AND n.TrangThai = 'ACTIVE'", doctorId) { it.getInt(1) }.isEmpty()) return@transaction AdminResult.NotAllowed("Bác sĩ không còn hoạt động.")
             if (tx.query("SELECT 1 FROM dbo.HoSoThaiKy WHERE MaHoSoThaiKy = ? AND TrangThai = 'ACTIVE'", profileId) { it.getInt(1) }.isEmpty()) return@transaction AdminResult.NotAllowed("Không tìm thấy hồ sơ.")
             val cur = tx.query("SELECT MaBacSi FROM dbo.PhanCongBacSi WITH (UPDLOCK) WHERE MaHoSoThaiKy = ? AND ThoiDiemKetThuc IS NULL", profileId) { it.getString(1) }.firstOrNull()
             if (cur == doctorId) return@transaction AdminResult.NotAllowed("Bác sĩ này đang phụ trách hồ sơ.")
-            if (tx.query("SELECT 1 FROM dbo.PhanCongBacSi WHERE MaHoSoThaiKy = ? AND ThoiDiemKetThuc IS NULL AND ThoiDiemBatDau >= SYSUTCDATETIME()", profileId) { it.getInt(1) }.isNotEmpty())
+            if (tx.query("SELECT 1 FROM dbo.PhanCongBacSi WHERE MaHoSoThaiKy = ? AND ThoiDiemKetThuc IS NULL AND ThoiDiemBatDau >= CAST(SYSUTCDATETIME() AS DATETIME2(0))", profileId) { it.getInt(1) }.isNotEmpty())
                 return@transaction AdminResult.NotAllowed("Hồ sơ vừa được phân công, hãy thử lại sau giây lát.")
-            // kết thúc phân công cũ và bắt đầu phân công mới cùng một thời điểm (giữ lịch sử, không xóa)
-            val now = tx.query("SELECT SYSUTCDATETIME()") { it.getTimestamp(1) }.first()
+            // kết thúc phân công cũ và bắt đầu phân công mới cùng một thời điểm UTC (giữ lịch sử, không xóa)
+            val now = tx.query("SELECT CAST(SYSUTCDATETIME() AS DATETIME2(0))") {
+                it.getTimestamp(1, java.util.Calendar.getInstance(com.example.app_thongtinyte.core.util.TimeUtil.UTC))
+            }.first()
             tx.execute("UPDATE dbo.PhanCongBacSi SET ThoiDiemKetThuc = ? WHERE MaHoSoThaiKy = ? AND ThoiDiemKetThuc IS NULL", now, profileId)
             val id = Ids.next("PC")
             tx.execute("INSERT dbo.PhanCongBacSi (MaPhanCong, MaHoSoThaiKy, MaBacSi, ThoiDiemBatDau, MaNguoiPhanCong, LyDo) VALUES (?,?,?,?,?,?)", id, profileId, doctorId, now, adminId, reason.trim().take(500))

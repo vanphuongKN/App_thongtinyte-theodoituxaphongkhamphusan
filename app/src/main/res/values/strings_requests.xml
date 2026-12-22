@@ -173,6 +173,7 @@
     <string name="bn12_none_sub">Khoản thu được tạo khi bác sĩ hoàn tất ca khám.</string>
     <string name="bn12_row_title">%1$s · %2$s · %3$s ›</string>
     <string name="bn12_row_sub">%1$s · %2$s</string>
+    <string name="bn12_refunded">Đã hoàn tiền</string>
     <string name="bn12_paid">Đã thanh toán</string>
     <string name="bn12_pending">Đang xử lý</string>
     <string name="bn12_unpaid">Chưa thanh toán</string>

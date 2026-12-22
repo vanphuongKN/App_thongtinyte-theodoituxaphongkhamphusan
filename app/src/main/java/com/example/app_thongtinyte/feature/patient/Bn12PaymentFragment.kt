@@ -40,7 +40,7 @@ class Bn12PaymentFragment : PageFragment<List<InvoiceView>>() {
         p.hero(getString(R.string.bn12_hero_label), getString(R.string.bn12_hero_title), getString(R.string.bn12_hero_sub), icon = R.drawable.ic_card)
         if (data.isEmpty()) p.row(getString(R.string.bn12_none_title), getString(R.string.bn12_none_sub), R.drawable.ic_card)
         data.forEach { inv ->
-            val state = when { inv.paid -> getString(R.string.bn12_paid); inv.pending != null -> getString(R.string.bn12_pending); else -> getString(R.string.bn12_unpaid) }
+            val state = when { inv.refunded -> getString(R.string.bn12_refunded); inv.paid -> getString(R.string.bn12_paid); inv.pending != null -> getString(R.string.bn12_pending); else -> getString(R.string.bn12_unpaid) }
             p.row(getString(R.string.bn12_row_title, inv.number, TimeUtil.formatDayMonth(inv.createdUtc), state),
                 getString(R.string.bn12_row_sub, inv.serviceName, formatVnd(inv.amount)), R.drawable.ic_card, warn = !inv.paid) { if (!inv.paid) pay(inv) }
         }

@@ -173,8 +173,22 @@ class AddMedicineSheet : com.example.app_thongtinyte.core.ui.AnTamSheet() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 medicines = vm.rxRepo.medicines()
-                b.acMedicine.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, medicines.map { "${it.name} · ${it.strength} (${it.form})" }))
-                b.acMedicine.setOnItemClickListener { _, _, pos, _ -> selected = medicines[pos]; b.tilMedicine.error = null }
+                fun label(m: Medicine) = "${m.name} · ${m.strength} (${m.form})"
+                val byLabel = medicines.associateBy { label(it) }
+                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, medicines.map(::label))
+                b.acMedicine.setAdapter(adapter)
+                b.acMedicine.setOnItemClickListener { parent, _, pos, _ ->
+                    selected = byLabel[parent.getItemAtPosition(pos) as? String]
+                    b.tilMedicine.error = null
+                }
+                b.acMedicine.addTextChangedListener(object : android.text.TextWatcher {
+                    override fun afterTextChanged(s: android.text.Editable?) {
+                        val txt = s?.toString().orEmpty()
+                        if (selected != null && label(selected!!) != txt) selected = byLabel[txt]
+                    }
+                    override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) = Unit
+                })
             } catch (e: DbException) {
                 b.banner.show(FeedbackBanner.Type.ERROR, getString(R.string.state_offline_title), e.userMessage)
             }

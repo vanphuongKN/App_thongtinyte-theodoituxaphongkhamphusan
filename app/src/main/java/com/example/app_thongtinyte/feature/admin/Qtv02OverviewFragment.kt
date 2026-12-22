@@ -38,7 +38,7 @@ class Qtv02OverviewFragment : Fragment() {
     private val b get() = _b!!
     private val host get() = requireActivity() as BaseRoleActivity
     private lateinit var ui: SectionBuilder
-    private var period = 2   // 0 hôm nay, 1 tuần này, 2 tháng này
+    private var period = 0   // 0 hôm nay, 1 tuần này, 2 tháng này
     private var selectedWeek = -1
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
@@ -48,7 +48,7 @@ class Qtv02OverviewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         ui = SectionBuilder(this, b.sections)
-        period = savedInstanceState?.getInt("period") ?: 2
+        period = savedInstanceState?.getInt("period") ?: 0
         b.header.bind(getString(R.string.ov_header_sub)) { showAccountSheet() }
         b.segment.setItems(listOf(getString(R.string.ov_p_today), getString(R.string.ov_p_week), getString(R.string.ov_p_month)), period)
         b.segment.onSelect = { i -> period = i; load() }
@@ -107,8 +107,7 @@ class Qtv02OverviewFragment : Fragment() {
         kpi(r1, R.string.ov_k_revenue, R.drawable.ic_f_card, shortMillions(d.net), getString(R.string.ov_k_revenue_sub, shortMillions(d.collected), shortMillions(d.refunded)), keep, false)
         kpi(r1, R.string.ov_visits, R.drawable.ic_f_pulse, d.visits.toString(), getString(R.string.ov_k_visits_sub), if (d.visits > 0) 100 else 0, true, Tone.MINT)
         kpi(r2, R.string.ov_new_patients, R.drawable.ic_f_user, d.newPatients.toString(), getString(R.string.ov_k_new_sub), if (d.newPatients > 0) 100 else 0, false, Tone.MINT)
-        val allRefunds = d.reconciledRefunds + d.pendingRefunds
-        kpi(r2, R.string.ov_k_refund, R.drawable.ic_f_swap, getString(R.string.ov_k_refund_value, d.reconciledRefunds), getString(R.string.ov_k_refund_sub, d.pendingRefunds), if (allRefunds > 0) d.reconciledRefunds * 100 / allRefunds else 0, true, Tone.AMBER, R.color.teal_primary)
+        kpi(r2, R.string.ov_k_refund, R.drawable.ic_f_swap, getString(R.string.ov_k_refund_value, d.reconciledRefunds), getString(R.string.ov_k_refund_sub, d.pendingRefunds), if (d.pendingRefunds > 0) d.reconciledRefunds * 100 / d.pendingRefunds else 0, true, Tone.AMBER, R.color.teal_primary)
         b.sections.addView(r1); b.sections.addView(r2)
 
         // biểu đồ xu hướng

@@ -20,6 +20,7 @@ import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.Event
 import com.example.app_thongtinyte.core.ui.FeedbackBanner
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.util.formatVnd
 import com.example.app_thongtinyte.data.model.CounterPatient
 import com.example.app_thongtinyte.data.model.Doctor
@@ -110,6 +111,17 @@ class Lt06ViewModel(app: Application, handle: SavedStateHandle) : AndroidViewMod
         }
     }
 
+    /** Tải lại âm thầm khung giờ của bác sĩ đang chọn (màn tự làm mới), để thấy ngay khung vừa bị máy khác đặt. */
+    suspend fun refreshSlots() {
+        val d = doctorId ?: return
+        try {
+            val rules = cauHinh.bookingRules()
+            val from = System.currentTimeMillis() + rules.minBookingHours * 3_600_000L
+            val fresh = khungGio.slots(d, from, from + 14 * 86_400_000L)
+            if (d == doctorId && fresh != _slots.value) _slots.value = fresh
+        } catch (_: DbException) { /* giữ danh sách cũ */ }
+    }
+
     fun onProfileCreated(id: String) { profileId = id; load() }
 
     fun book(reason: String) {
@@ -159,6 +171,7 @@ class Lt06BookFragment : Fragment() {
         }
         vm.doctors.observe(viewLifecycleOwner) { renderDoctors(it) }
         vm.slots.observe(viewLifecycleOwner) { b.slotPicker.setSlots(it, vm.slotId) }
+        autoRefresh { vm.refreshSlots() }
         vm.busy.observe(viewLifecycleOwner) { busy ->
             b.btnConfirm.isEnabled = !busy
             b.btnConfirm.setText(if (busy) R.string.bn07_confirming else R.string.lt06_confirm)

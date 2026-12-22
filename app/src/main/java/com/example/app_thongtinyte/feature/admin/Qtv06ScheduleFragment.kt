@@ -45,7 +45,9 @@ class Qtv06ScheduleFragment : PageFragment<List<Pair<String, List<Pair<Long, Int
     override fun loader(): suspend (Context, Bundle) -> List<Pair<String, List<Pair<Long, Int>>>> = { _, _ ->
         val repo = com.example.app_thongtinyte.data.repository.LichLamViecRepository()
         val today = DateUtil.todayVn()
-        DichVuRepository().allDoctors().map { d -> d.name to (0 until 14).map { today + it }.map { day -> day to repo.slotsOfDay(d.id, day).count { !it.locked } } }
+        val doctors = DichVuRepository().allDoctors()
+        val counts = repo.openSlotCounts(today, 14)
+        doctors.map { d -> d.name to (0 until 14).map { today + it }.map { day -> day to (counts[d.id to day] ?: 0) } }
     }
 
     override fun render(data: List<Pair<String, List<Pair<Long, Int>>>>, p: PageScope) {

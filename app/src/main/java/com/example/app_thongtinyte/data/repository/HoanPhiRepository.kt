@@ -3,6 +3,7 @@ package com.example.app_thongtinyte.data.repository
 import com.example.app_thongtinyte.core.db.DbHelper
 import com.example.app_thongtinyte.core.model.ThongBaoType
 import com.example.app_thongtinyte.core.util.Ids
+import com.example.app_thongtinyte.core.util.formatVnd
 import com.example.app_thongtinyte.core.util.getUtcMillis
 import java.math.BigDecimal
 
@@ -102,7 +103,7 @@ class HoanPhiRepository(
             if (tx.query("SELECT 1 FROM dbo.YeuCauHoanPhi WHERE MaThanhToan = ? AND TrangThai IN ('REQUESTED','APPROVED','PROCESSING')", paymentId) { it.getInt(1) }.isNotEmpty())
                 return@transaction Result.NotAllowed("Giao dịch này đã có yêu cầu hoàn phí đang xử lý.")
             val used = tx.query("SELECT COALESCE(SUM(SoTien),0) FROM dbo.YeuCauHoanPhi WHERE MaThanhToan = ? AND TrangThai = 'SUCCEEDED'", paymentId) { it.getBigDecimal(1).toLong() }.first()
-            if (amount > paid - used) return@transaction Result.NotAllowed("Số tiền hoàn tối đa là ${paid - used} đ.")
+            if (amount > paid - used) return@transaction Result.NotAllowed("Số tiền hoàn tối đa là ${formatVnd(paid - used)}.")
             tx.execute(
                 "INSERT dbo.YeuCauHoanPhi (MaHoanPhi, MaThanhToan, KhoaXuLyMotLan, SoTien, LyDo, MaNguoiYeuCau) VALUES (?,?,?,?,?,?)",
                 id, paymentId, "RF-$id", BigDecimal.valueOf(amount), reason.trim().take(1000), patientId
@@ -114,7 +115,7 @@ class HoanPhiRepository(
 
     suspend fun cancel(patientId: String, id: String): Result = DbHelper.transaction { tx ->
         val n = tx.execute(
-            """UPDATE r SET TrangThai = 'CANCELLED' FROM dbo.YeuCauHoanPhi r WHERE r.MaHoanPhi = ? AND r.MaNguoiYeuCau = ? AND r.TrangThai = 'REQUESTED'""", id, patientId
+            """UPDATE dbo.YeuCauHoanPhi SET TrangThai = 'CANCELLED' WHERE MaHoanPhi = ? AND MaNguoiYeuCau = ? AND TrangThai = 'REQUESTED'""", id, patientId
         )
         if (n == 0) return@transaction Result.NotAllowed("Chỉ hủy được yêu cầu chưa được xử lý.")
         nhatKy.logIn(tx, patientId, "YeuCauHoanPhi", id, "CANCEL")
@@ -160,7 +161,7 @@ class HoanPhiRepository(
                 "UPDATE dbo.YeuCauHoanPhi SET TrangThai = 'SUCCEEDED', MaNguoiXuLy = ?, ThoiDiemHoanTat = SYSUTCDATETIME(), MaThamChieuHoanPhi = ?, GhiChuKetQua = ? WHERE MaHoanPhi = ?",
                 staffId, ref, ((row[2] as String?).orEmpty() + " · Đã hoàn (mô phỏng) mã $ref").take(1000), id
             )
-            thongBao.createIn(tx, row[3] as String, ThongBaoType.PAYMENT, "Đã hoàn phí", "Khoản hoàn ${row[1]} đ đã được thực hiện (mã $ref).", dedupKey = "RF-DONE-$id")
+            thongBao.createIn(tx, row[3] as String, ThongBaoType.PAYMENT, "Đã hoàn phí", "Khoản hoàn ${formatVnd(row[1] as Long)} đã được thực hiện (mã $ref).", dedupKey = "RF-DONE-$id")
             nhatKy.logIn(tx, staffId, "YeuCauHoanPhi", id, "REFUND_DONE", newData = mapOf("so_tien" to row[1], "ma_tham_chieu" to ref))
             Result.Done(id)
         }

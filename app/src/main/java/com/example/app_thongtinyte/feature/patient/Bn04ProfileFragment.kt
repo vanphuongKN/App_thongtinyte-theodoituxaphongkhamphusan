@@ -54,6 +54,7 @@ class Bn04ProfileFragment : Fragment() {
     private fun load() {
         val ctx = requireContext().applicationContext
         val session = SessionManager.get(ctx).current() ?: return
+        if (b.sections.childCount == 0) b.state.render(com.example.app_thongtinyte.core.ui.UiState.Loading)
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val profiles = HoSoThaiKyRepository().listForPatient(session.userId)

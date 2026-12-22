@@ -13,6 +13,7 @@ import com.example.app_thongtinyte.core.ui.BaseRoleActivity
 import com.example.app_thongtinyte.core.ui.FeedbackBanner
 import com.example.app_thongtinyte.core.ui.RowItem
 import com.example.app_thongtinyte.core.ui.UiState
+import com.example.app_thongtinyte.core.ui.autoRefresh
 import com.example.app_thongtinyte.core.ui.bindRow
 import com.example.app_thongtinyte.data.model.QueueEntry
 import com.example.app_thongtinyte.data.repository.ChangeResult
@@ -52,7 +53,7 @@ class Lt08QueueFragment : Fragment() {
                 else -> Unit
             }
         }
-        vm.reloadQueue()
+        autoRefresh { vm.refreshQueue() }   // hàng chờ luôn khớp với các quầy / máy khác
     }
 
     private fun renderHero(waiting: Int) = b.hero.bind(

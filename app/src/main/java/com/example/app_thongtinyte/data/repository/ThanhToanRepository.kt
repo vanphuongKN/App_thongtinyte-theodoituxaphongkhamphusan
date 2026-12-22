@@ -6,6 +6,7 @@ import com.example.app_thongtinyte.core.payment.VnPay
 import com.example.app_thongtinyte.core.payment.VnPayConfig
 import com.example.app_thongtinyte.core.payment.VnPayReturn
 import com.example.app_thongtinyte.core.util.Ids
+import com.example.app_thongtinyte.core.util.formatVnd
 import com.example.app_thongtinyte.core.util.getUtcMillis
 import java.math.BigDecimal
 
@@ -16,7 +17,7 @@ data class PaymentTxn(val id: String, val channel: String, val amount: Long, val
 /** Hóa đơn của một ca khám kèm các giao dịch. [paid] = có giao dịch SUCCEEDED. */
 data class InvoiceView(
     val id: String, val number: String, val appointmentId: String, val patientId: String, val patientName: String, val serviceName: String,
-    val amount: Long, val status: String, val createdUtc: Long, val txns: List<PaymentTxn>,
+    val amount: Long, val status: String, val createdUtc: Long, val txns: List<PaymentTxn>, val refunded: Boolean = false,
 ) {
     val paid: Boolean get() = txns.any { it.status == "SUCCEEDED" }
     val pending: PaymentTxn? get() = txns.firstOrNull { it.status == "PENDING" }
@@ -62,12 +63,29 @@ class ThanhToanRepository(
         JOIN dbo.NguoiDung nd ON nd.MaNguoiDung = hs.MaBenhNhan JOIN dbo.DichVu dv ON dv.MaDichVu = l.MaDichVu
     """
 
-    private suspend fun txns(invoiceId: String): List<PaymentTxn> = DbHelper.query(
-        "SELECT MaThanhToan, KenhThanhToan, SoTien, TrangThai, ThoiDiemTao, ThoiDiemThanhToan, LyDoThatBai FROM dbo.ThanhToan WHERE MaHoaDon = ? ORDER BY ThoiDiemTao DESC, MaThanhToan", invoiceId
-    ) { PaymentTxn(it.getString(1), it.getString(2), it.getBigDecimal(3).toLong(), it.getString(4), it.getUtcMillis("ThoiDiemTao") ?: 0L, it.getUtcMillis("ThoiDiemThanhToan"), it.getString(7)) }
-
-    private suspend fun build(rows: List<Array<Any?>>): List<InvoiceView> = rows.map { r ->
-        InvoiceView(r[0] as String, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as String, (r[6] as BigDecimal).toLong(), r[7] as String, r[8] as Long, txns(r[0] as String))
+    private suspend fun build(rows: List<Array<Any?>>): List<InvoiceView> {
+        if (rows.isEmpty()) return emptyList()
+        val ids = rows.map { it[0] as String }
+        val ph = ids.joinToString(",") { "?" }
+        val args = ids.toTypedArray<Any?>()
+        val txnsByInv = HashMap<String, MutableList<PaymentTxn>>()
+        DbHelper.query(
+            "SELECT MaHoaDon, MaThanhToan, KenhThanhToan, SoTien, TrangThai, ThoiDiemTao, ThoiDiemThanhToan, LyDoThatBai FROM dbo.ThanhToan WHERE MaHoaDon IN ($ph) ORDER BY ThoiDiemTao DESC, MaThanhToan",
+            *args
+        ) {
+            val invId = it.getString(1)
+            txnsByInv.getOrPut(invId) { mutableListOf() }.add(
+                PaymentTxn(it.getString(2), it.getString(3), it.getBigDecimal(4).toLong(), it.getString(5), it.getUtcMillis("ThoiDiemTao") ?: 0L, it.getUtcMillis("ThoiDiemThanhToan"), it.getString(8))
+            )
+        }
+        val refundedIds = DbHelper.query(
+            "SELECT DISTINCT t.MaHoaDon FROM dbo.YeuCauHoanPhi r JOIN dbo.ThanhToan t ON t.MaThanhToan = r.MaThanhToan WHERE t.MaHoaDon IN ($ph) AND r.TrangThai = 'SUCCEEDED'",
+            *args
+        ) { it.getString(1) }.toHashSet()
+        return rows.map { r ->
+            val id = r[0] as String
+            InvoiceView(id, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as String, (r[6] as BigDecimal).toLong(), r[7] as String, r[8] as Long, txnsByInv[id].orEmpty(), id in refundedIds)
+        }
     }
 
     private fun java.sql.ResultSet.row(): Array<Any?> = arrayOf(getString(1), getString(2), getString(3), getString(4), getString(5), getString(6), getBigDecimal(7), getString(8), getUtcMillis("ThoiDiemTao") ?: 0L)
@@ -149,7 +167,7 @@ class ThanhToanRepository(
                 tx.execute(
                     "UPDATE dbo.ThanhToan SET TrangThai = 'SUCCEEDED', ThoiDiemThanhToan = SYSUTCDATETIME(), MaGiaoDichCongThanhToan = ?, LyDoThatBai = NULL WHERE MaThanhToan = ?", r.gatewayTxnNo.ifBlank { null }, r.txnRef
                 )
-                thongBao.createIn(tx, patientId, ThongBaoType.PAYMENT, "Thanh toán thành công", "Đã ghi nhận ${r.amountVnd} đ cho hóa đơn của bạn.", dedupKey = "PAY-OK-${r.txnRef}")
+                thongBao.createIn(tx, patientId, ThongBaoType.PAYMENT, "Thanh toán thành công", "Đã ghi nhận ${formatVnd(r.amountVnd)} cho hóa đơn của bạn.", dedupKey = "PAY-OK-${r.txnRef}")
                 nhatKy.logIn(tx, patientId, "ThanhToan", r.txnRef, "VNPAY_SUCCEEDED", newData = mapOf("so_tien" to r.amountVnd))
                 PayOutcome.Paid(row[2] as String)
             }
@@ -171,7 +189,7 @@ class ThanhToanRepository(
             id, invoiceId, "CASH-$invoiceId", amount, staffId
         )
         tx.query("SELECT hs.MaBenhNhan FROM dbo.HoaDon h JOIN dbo.LichKham l ON l.MaLichKham = h.MaLichKham JOIN dbo.HoSoThaiKy hs ON hs.MaHoSoThaiKy = l.MaHoSoThaiKy WHERE h.MaHoaDon = ?", invoiceId) { it.getString(1) }
-            .firstOrNull()?.let { thongBao.createIn(tx, it, ThongBaoType.PAYMENT, "Đã thu tiền tại quầy", "Đã ghi nhận $amount đ cho hóa đơn của bạn.", dedupKey = "PAY-CASH-$invoiceId") }
+            .firstOrNull()?.let { thongBao.createIn(tx, it, ThongBaoType.PAYMENT, "Đã thu tiền tại quầy", "Đã ghi nhận ${formatVnd(amount)} cho hóa đơn của bạn.", dedupKey = "PAY-CASH-$invoiceId") }
         nhatKy.logIn(tx, staffId, "ThanhToan", id, "RECORD_CASH", newData = mapOf("so_tien" to amount))
         PayOutcome.Paid(invoiceId)
     }

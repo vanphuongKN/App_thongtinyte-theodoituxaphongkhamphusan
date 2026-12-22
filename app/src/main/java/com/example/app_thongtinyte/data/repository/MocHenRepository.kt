@@ -84,9 +84,9 @@ class MocHenRepository(private val thongBao: ThongBaoRepository = ThongBaoReposi
         require(status == "DONE" || status == "CANCELLED")
         return DbHelper.transaction { tx ->
             val n = tx.execute(
-                """UPDATE m SET TrangThai = ?, ThoiDiemHoanTat = CASE WHEN ? = 'DONE' THEN SYSUTCDATETIME() END
-                   FROM dbo.MocHen m JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = m.MaHoSoThaiKy
-                   WHERE m.MaMoc = ? AND m.TrangThai = 'PENDING' AND ${access(role)}""",
+                """UPDATE dbo.MocHen m SET TrangThai = ?, ThoiDiemHoanTat = CASE WHEN ? = 'DONE' THEN SYSUTCDATETIME() END
+                   FROM dbo.HoSoThaiKy h
+                   WHERE h.MaHoSoThaiKy = m.MaHoSoThaiKy AND m.MaMoc = ? AND m.TrangThai = 'PENDING' AND ${access(role)}""",
                 status, status, id, actorId
             )
             if (n == 0) MocResult.NotAllowed("Không thể cập nhật lịch hẹn này (đã xử lý hoặc không thuộc quyền của bạn).")
@@ -95,7 +95,7 @@ class MocHenRepository(private val thongBao: ThongBaoRepository = ThongBaoReposi
     }
 
     suspend fun setReminder(actorId: String, role: Role, id: String, on: Boolean): Boolean = DbHelper.execute(
-        """UPDATE m SET DaBatNhac = ? FROM dbo.MocHen m JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = m.MaHoSoThaiKy
-           WHERE m.MaMoc = ? AND ${access(role)}""", on, id, actorId
+        """UPDATE dbo.MocHen m SET DaBatNhac = ? FROM dbo.HoSoThaiKy h
+           WHERE h.MaHoSoThaiKy = m.MaHoSoThaiKy AND m.MaMoc = ? AND ${access(role)}""", on, id, actorId
     ) > 0
 }

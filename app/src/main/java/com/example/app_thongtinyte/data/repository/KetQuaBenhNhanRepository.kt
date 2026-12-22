@@ -36,7 +36,7 @@ data class PatientRx(
     val id: String, val appointmentId: String, val version: Int, val issuedUtc: Long?, val doctorName: String,
     val adjustReason: String?, val items: List<PatientRxItem>,
 ) {
-    val code: String get() = "DT" + id.takeLast(5)
+    val code: String get() = if (id.startsWith("DT-")) "DT-" + id.removePrefix("DT-").takeLast(5) else "DT" + id.takeLast(5)
     fun isCurrent(today: Long) = items.any { it.endDay >= today }
 }
 
@@ -107,7 +107,7 @@ class KetQuaBenhNhanRepository(private val nhatKy: NhatKyRepository = NhatKyRepo
                     rs.getEpochDay("NgayKetThuc") ?: 0L, rs.getInt(8).let { v -> if (rs.wasNull()) null else v })
             }.map { r ->
                 val times = DbHelper.query(
-                    "SELECT CONVERT(VARCHAR(5), GioNhac, 108) FROM dbo.NhacUongThuoc WHERE MaChiTietDonThuoc = ? AND DaBat = 1 ORDER BY GioNhac", r[0] as String
+                    "SELECT to_char(GioNhac, 'HH24:MI') FROM dbo.NhacUongThuoc WHERE MaChiTietDonThuoc = ? AND DaBat = 1 ORDER BY GioNhac", r[0] as String
                 ) { it.getString(1) }
                 PatientRxItem(r[0] as String, r[1] as String, r[2] as String, r[3] as String, r[4] as String, r[5] as Long, r[6] as Long, r[7] as Int?, times)
             }

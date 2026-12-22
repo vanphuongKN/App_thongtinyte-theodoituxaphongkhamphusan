@@ -9,7 +9,7 @@ import com.example.app_thongtinyte.feature.auth.LoginVariant
 class ReceptionActivity : BaseRoleActivity() {
     override val loginVariant = LoginVariant.RECEPTION
     override val tabLabels = listOf(R.string.tab_reception, R.string.tab_appointments, R.string.tab_queue, R.string.tab_requests)
-    override val tabIcons = listOf(R.drawable.ic_f_home, R.drawable.ic_f_cal, R.drawable.ic_f_list, R.drawable.ic_f_card)
+    override val tabIcons = listOf(R.drawable.ic_f_home, R.drawable.ic_f_cal, R.drawable.ic_f_list, R.drawable.ic_f_chat)
 
     override fun createTab(index: Int): Fragment = when (index) {
         0 -> Lt02HomeFragment()

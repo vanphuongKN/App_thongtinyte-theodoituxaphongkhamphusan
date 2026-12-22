@@ -110,7 +110,7 @@ class Bs06ExamFragment : Fragment() {
         b.etFollowup.isEnabled = editable
         b.btnSaveDraft.visibility = if (editable) View.VISIBLE else View.GONE
         b.btnSign.visibility = if (editable) View.VISIBLE else View.GONE
-        b.btnAdjust.visibility = if (signed) View.VISIBLE else View.GONE
+        b.btnAdjust.visibility = if (signed && inProgress) View.VISIBLE else View.GONE
         b.btnComplete.visibility = if (inProgress) View.VISIBLE else View.GONE
         if (!inProgress && c.status != LichKhamStatus.COMPLETED) b.banner.show(FeedbackBanner.Type.WARNING, getString(R.string.bs06_not_started))
     }
