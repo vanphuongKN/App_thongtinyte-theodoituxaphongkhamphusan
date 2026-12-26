@@ -2,6 +2,7 @@ package com.example.app_thongtinyte.data.repository
 
 import com.example.app_thongtinyte.core.db.DbHelper
 import com.example.app_thongtinyte.core.model.ThongBaoType
+import com.example.app_thongtinyte.core.util.FollowUpStatusPolicy
 import com.example.app_thongtinyte.core.util.Ids
 import com.example.app_thongtinyte.core.util.getUtcMillis
 import java.sql.Timestamp
@@ -76,22 +77,24 @@ class CongViecRepository(
         }
     }
 
-    /** Bác sĩ xác nhận hoàn thành (ghi chú bắt buộc). */
+    /** Bác sĩ xác nhận hoàn thành (ghi chú bắt buộc). Chỉ đổi trạng thái theo dõi, không sửa bệnh án/chỉ số. */
     suspend fun confirm(doctorId: String, taskId: String, note: String): TaskResult {
+        FollowUpStatusPolicy.validateScope("CongViecTheoDoi")?.let { return TaskResult.NotAllowed(it) }
         if (note.isBlank()) return TaskResult.NotAllowed("Nhập ghi chú xác nhận.")
         return DbHelper.transaction { tx ->
             val row = tx.query(
                 "$select WHERE c.MaCongViec = ? AND $activeAssignment", taskId, doctorId
             ) { it.toTask() }.firstOrNull() ?: return@transaction TaskResult.NotAllowed("Bạn không phụ trách việc này.")
-            if (!row.isOpen) return@transaction TaskResult.NotAllowed("Việc này đã đóng.")
+            FollowUpStatusPolicy.validateCareTaskTransition(row.status, "COMPLETED")?.let { return@transaction TaskResult.NotAllowed(it) }
             tx.execute("UPDATE dbo.CongViecTheoDoi SET TrangThai = 'COMPLETED', MaNguoiXacNhanHoanTat = ?, ThoiDiemHoanTat = SYSUTCDATETIME(), GhiChuHoanTat = ? WHERE MaCongViec = ?", doctorId, note.trim().take(900), taskId)
-            nhatKy.logIn(tx, doctorId, "CongViecTheoDoi", taskId, "CONFIRM_DONE", reason = note.trim().take(900))
+            nhatKy.logIn(tx, doctorId, "CongViecTheoDoi", taskId, "CONFIRM_DONE", reason = note.trim().take(900), oldData = mapOf("trang_thai" to row.status), newData = mapOf("trang_thai" to "COMPLETED"))
             TaskResult.Done(tx.query("$select WHERE c.MaCongViec = ?", taskId) { it.toTask() }.first())
         }
     }
 
     /** Yêu cầu bệnh nhân bổ sung căn cứ: việc quay về "chưa thực hiện" kèm ghi chú, bệnh nhân được báo. */
     suspend fun requestMore(doctorId: String, taskId: String, note: String): TaskResult {
+        FollowUpStatusPolicy.validateScope("CongViecTheoDoi")?.let { return TaskResult.NotAllowed(it) }
         if (note.isBlank()) return TaskResult.NotAllowed("Nhập nội dung cần bổ sung.")
         return DbHelper.transaction { tx ->
             val row = tx.query(
@@ -100,7 +103,24 @@ class CongViecRepository(
             if (row.first != "PATIENT_REPORTED" && row.first != "PENDING") return@transaction TaskResult.NotAllowed("Việc này đã đóng.")
             tx.execute("UPDATE dbo.CongViecTheoDoi SET TrangThai = 'PENDING', ThoiDiemBenhNhanBaoHoanTat = NULL, GhiChuHoanTat = ? WHERE MaCongViec = ?", note.trim().take(900), taskId)
             thongBao.createIn(tx, row.second, ThongBaoType.CARE_TASK, "Bác sĩ cần bổ sung căn cứ", note.trim().take(120), dedupKey = "CV-MORE-${Ids.next("N")}", congViecId = taskId)
-            nhatKy.logIn(tx, doctorId, "CongViecTheoDoi", taskId, "REQUEST_MORE", reason = note.trim().take(900))
+            nhatKy.logIn(tx, doctorId, "CongViecTheoDoi", taskId, "REQUEST_MORE", reason = note.trim().take(900), oldData = mapOf("trang_thai" to row.first), newData = mapOf("trang_thai" to "PENDING"))
+            TaskResult.Done(tx.query("$select WHERE c.MaCongViec = ?", taskId) { it.toTask() }.first())
+        }
+    }
+
+    /** Bác sĩ hủy việc theo dõi chưa đóng (lý do bắt buộc); không thay đổi kết luận chuyên môn hay chỉ số y tế. */
+    suspend fun cancel(doctorId: String, taskId: String, reason: String): TaskResult {
+        FollowUpStatusPolicy.validateScope("CongViecTheoDoi")?.let { return TaskResult.NotAllowed(it) }
+        if (reason.isBlank()) return TaskResult.NotAllowed("Nhập lý do hủy việc theo dõi.")
+        return DbHelper.transaction { tx ->
+            val row = tx.query(
+                "SELECT c.TrangThai, h.MaBenhNhan FROM dbo.CongViecTheoDoi c JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = c.MaHoSoThaiKy WHERE c.MaCongViec = ? AND $activeAssignment", taskId, doctorId
+            ) { it.getString(1) to it.getString(2) }.firstOrNull() ?: return@transaction TaskResult.NotAllowed("Bạn không phụ trách việc này.")
+            FollowUpStatusPolicy.validateCareTaskTransition(row.first, "CANCELLED")?.let { return@transaction TaskResult.NotAllowed(it) }
+            val cleanReason = reason.trim().take(900)
+            tx.execute("UPDATE dbo.CongViecTheoDoi SET TrangThai = 'CANCELLED', GhiChuHoanTat = ? WHERE MaCongViec = ?", cleanReason, taskId)
+            thongBao.createIn(tx, row.second, ThongBaoType.CARE_TASK, "Việc theo dõi đã được hủy", cleanReason.take(120), dedupKey = "CV-CANCEL-$taskId", congViecId = taskId)
+            nhatKy.logIn(tx, doctorId, "CongViecTheoDoi", taskId, "CANCEL", reason = cleanReason, oldData = mapOf("trang_thai" to row.first), newData = mapOf("trang_thai" to "CANCELLED"))
             TaskResult.Done(tx.query("$select WHERE c.MaCongViec = ?", taskId) { it.toTask() }.first())
         }
     }
@@ -113,14 +133,17 @@ class CongViecRepository(
     ) { it.toTask() }
 
     /** Bệnh nhân báo đã thực hiện; bác sĩ phụ trách được báo để xác nhận. */
-    suspend fun report(patientId: String, taskId: String): TaskResult = DbHelper.transaction { tx ->
-        val row = tx.query(
-            "SELECT c.TrangThai, c.MaBacSiPhuTrach FROM dbo.CongViecTheoDoi c JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = c.MaHoSoThaiKy WHERE c.MaCongViec = ? AND h.MaBenhNhan = ?", taskId, patientId
-        ) { it.getString(1) to it.getString(2) }.firstOrNull() ?: return@transaction TaskResult.NotAllowed("Không tìm thấy việc này.")
-        if (row.first != "PENDING") return@transaction TaskResult.NotAllowed("Việc này không còn ở trạng thái chờ thực hiện.")
-        tx.execute("UPDATE dbo.CongViecTheoDoi SET TrangThai = 'PATIENT_REPORTED', ThoiDiemBenhNhanBaoHoanTat = SYSUTCDATETIME() WHERE MaCongViec = ?", taskId)
-        thongBao.createIn(tx, row.second, ThongBaoType.CARE_TASK, "Bệnh nhân đã báo hoàn thành việc", "Việc CV${taskId.takeLast(5)} chờ bác sĩ xác nhận.", dedupKey = "CV-REP-$taskId-${Ids.next("N")}", congViecId = taskId)
-        nhatKy.logIn(tx, patientId, "CongViecTheoDoi", taskId, "PATIENT_REPORT")
-        TaskResult.Done(tx.query("$select WHERE c.MaCongViec = ?", taskId) { it.toTask() }.first())
+    suspend fun report(patientId: String, taskId: String): TaskResult {
+        FollowUpStatusPolicy.validateScope("CongViecTheoDoi")?.let { return TaskResult.NotAllowed(it) }
+        return DbHelper.transaction { tx ->
+            val row = tx.query(
+                "SELECT c.TrangThai, c.MaBacSiPhuTrach FROM dbo.CongViecTheoDoi c JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = c.MaHoSoThaiKy WHERE c.MaCongViec = ? AND h.MaBenhNhan = ?", taskId, patientId
+            ) { it.getString(1) to it.getString(2) }.firstOrNull() ?: return@transaction TaskResult.NotAllowed("Không tìm thấy việc này.")
+            FollowUpStatusPolicy.validateCareTaskTransition(row.first, "PATIENT_REPORTED")?.let { return@transaction TaskResult.NotAllowed(it) }
+            tx.execute("UPDATE dbo.CongViecTheoDoi SET TrangThai = 'PATIENT_REPORTED', ThoiDiemBenhNhanBaoHoanTat = SYSUTCDATETIME() WHERE MaCongViec = ?", taskId)
+            thongBao.createIn(tx, row.second, ThongBaoType.CARE_TASK, "Bệnh nhân đã báo hoàn thành việc", "Việc CV${taskId.takeLast(5)} chờ bác sĩ xác nhận.", dedupKey = "CV-REP-$taskId-${Ids.next("N")}", congViecId = taskId)
+            nhatKy.logIn(tx, patientId, "CongViecTheoDoi", taskId, "PATIENT_REPORT", oldData = mapOf("trang_thai" to row.first), newData = mapOf("trang_thai" to "PATIENT_REPORTED"))
+            TaskResult.Done(tx.query("$select WHERE c.MaCongViec = ?", taskId) { it.toTask() }.first())
+        }
     }
 }
