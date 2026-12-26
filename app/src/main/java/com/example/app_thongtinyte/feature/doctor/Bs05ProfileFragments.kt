@@ -34,12 +34,15 @@ import com.example.app_thongtinyte.data.repository.ProfileAccess
 import com.example.app_thongtinyte.databinding.FragmentDoctorPageBinding
 import com.example.app_thongtinyte.databinding.ItemMenuRowBinding
 import kotlinx.coroutines.launch
+import androidx.core.widget.doAfterTextChanged
+import com.example.app_thongtinyte.data.model.PregnancyProfile
 
 /** BS05 (danh sách) · Hồ sơ đang phụ trách – tab "Theo dõi". */
 class Bs05ProfilesFragment : Fragment() {
     private var _b: FragmentDoctorPageBinding? = null
     private val b get() = _b!!
     private val vm: DoctorViewModel by activityViewModels()
+    private var query =""
     private val host get() = requireActivity() as BaseRoleActivity
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
@@ -49,22 +52,66 @@ class Bs05ProfilesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         b.appBar.bind(getString(R.string.bs05_list_title), getString(R.string.doctor_breadcrumb), getString(R.string.bs05_list_subtitle))
-        vm.profiles.observe(viewLifecycleOwner) { st ->
-            b.container.removeAllViews()
-            b.state.render(st, onRetry = vm::reloadProfiles)
-            if (st is UiState.Empty) b.state.showEmpty(getString(R.string.bs05_list_empty_title), getString(R.string.bs05_list_empty_message))
-            (st as? UiState.Content)?.data?.forEach { (p, patient) ->
-                val r = ItemMenuRowBinding.inflate(layoutInflater, b.container, false)
-                val age = PregnancyUtil.gestationalAge(p.lmpDay)?.toString()
-                bindRow(r, RowItem(p.id, patient, listOfNotNull(p.name, age).joinToString(" · "), R.drawable.ic_info))
-                r.root.setOnClickListener { host.show(Bs05ProfileFragment.newInstance(p.id)) }
-                b.container.addView(r.root)
-            }
+        b.tilSearch.visibility = View.VISIBLE
+        b.tilSearch.hint = getString(R.string.bs05_search_hint)
+        b.etSearch.doAfterTextChanged {
+            query = it?.toString().orEmpty()
+            vm.profiles.value?.let(::veDanhSach)
         }
+        vm.profiles.observe(viewLifecycleOwner, ::veDanhSach)
         vm.reloadProfiles()
+    }
+    private fun veDanhSach(st: UiState<List<Pair<PregnancyProfile, String>>>) {
+        b.container.removeAllViews()
+        b.state.render(st, onRetry = vm::reloadProfiles)
+        if (st is UiState.Empty) b.state.showEmpty(getString(R.string.bs05_list_empty_title), getString(R.string.bs05_list_empty_message))
+        val all = (st as? UiState.Content)?.data ?: return
+        val found = all.filter { (p, patient) -> khopHoSo(query, patient, p.id, p.patientId) }
+        if (found.isEmpty()) b.state.showEmpty(getString(R.string.bs05_search_none_title), getString(R.string.bs05_search_none_message))
+        found.forEach { (p, patient) ->
+            val r = ItemMenuRowBinding.inflate(layoutInflater, b.container, false)
+            val age = PregnancyUtil.gestationalAge(p.lmpDay)?.toString()
+            bindRow(r, RowItem(p.id, patient, listOfNotNull(p.name, age).joinToString(" · "), R.drawable.ic_info))
+            r.root.setOnClickListener { host.show(Bs05ProfileFragment.newInstance(p.id)) }
+            b.container.addView(r.root)
+        }
+    }
+    private fun renderList(st: UiState<List<Pair<PregnancyProfile, String>>>?) {
+        st ?: return
+        b.container.removeAllViews()
+        b.state.render(st, onRetry = vm::reloadProfiles)
+        if (st is UiState.Empty) b.state.showEmpty(getString(R.string.bs05_list_empty_title), getString(R.string.bs05_list_empty_message))
+        val all = (st as? UiState.Content)?.data ?: return
+        val query = b.etSearch.text?.toString().orEmpty()
+        val shown = all.filter { (p, patient) -> khopHoSo(query, patient, p.patientId, p.id, p.name) }
+        if (shown.isEmpty()) {
+            b.state.showEmpty(getString(R.string.bs05_search_none_title), getString(R.string.bs05_search_none_message))
+            return
+        }
+        shown.forEach { (p, patient) ->
+            val r = ItemMenuRowBinding.inflate(layoutInflater, b.container, false)
+            val age = PregnancyUtil.gestationalAge(p.lmpDay)?.toString()
+            bindRow(r, RowItem(p.id, patient, listOfNotNull(p.name, age).joinToString(" · "), R.drawable.ic_info))
+            r.root.setOnClickListener { host.show(Bs05ProfileFragment.newInstance(p.id)) }
+            b.container.addView(r.root)
+        }
     }
 
     override fun onDestroyView() { _b = null; super.onDestroyView() }
+
+    companion object {
+        /** Bỏ dấu và đổi về chữ thường để "nguyen" khớp "Nguyễn", "dang" khớp "Đặng". */
+        internal fun boDau(s: String): String =
+            java.text.Normalizer.normalize(s.trim().lowercase(), java.text.Normalizer.Form.NFD)
+                .replace(Regex("\\p{Mn}+"), "")
+                .replace('đ', 'd')
+
+        /** Từ khóa rỗng thì khớp tất cả; ngược lại khớp khi có ít nhất một trường chứa từ khóa (không phân biệt hoa thường, dấu). */
+        internal fun khopHoSo(query: String, vararg fields: String): Boolean {
+            val q = boDau(query)
+            return q.isEmpty() || fields.any { boDau(it).contains(q) }
+        }
+    }
 }
 
 class Bs05ProfileViewModel(app: Application, handle: SavedStateHandle) : AndroidViewModel(app) {

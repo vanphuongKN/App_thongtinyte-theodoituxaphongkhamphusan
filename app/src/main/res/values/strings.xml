@@ -118,4 +118,7 @@
     <string name="qtv04_count">%1$d nhân viên · Phân quyền theo vai trò</string>
     <string name="qtv04_empty_title">Không tìm thấy nhân viên</string>
     <string name="qtv04_empty_message">Thử tên hoặc số điện thoại khác.</string>
+    <string name="bs05_search_hint">Tìm theo tên hoặc mã hồ sơ / bệnh nhân</string>
+    <string name="bs05_search_none_title">Không tìm thấy hồ sơ</string>
+    <string name="bs05_search_none_message">Thử tên hoặc mã khác trong các hồ sơ bạn phụ trách.</string>
 </resources>
