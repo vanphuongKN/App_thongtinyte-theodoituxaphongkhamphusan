@@ -3,6 +3,7 @@ package com.example.app_thongtinyte.data.repository
 import com.example.app_thongtinyte.core.db.DbHelper
 import com.example.app_thongtinyte.core.model.ThongBaoType
 import com.example.app_thongtinyte.core.util.DateUtil
+import com.example.app_thongtinyte.core.util.FollowUpStatusPolicy
 import com.example.app_thongtinyte.core.util.Ids
 import com.example.app_thongtinyte.core.util.getEpochDay
 
@@ -29,7 +30,10 @@ sealed interface MocResult {
 }
 
 /** Chủ sở hữu MocHen. Bệnh nhân chỉ thao tác hồ sơ của mình; bác sĩ chỉ hồ sơ đang phụ trách. Không xóa cứng. */
-class MocHenRepository(private val thongBao: ThongBaoRepository = ThongBaoRepository()) {
+class MocHenRepository(
+    private val thongBao: ThongBaoRepository = ThongBaoRepository(),
+    private val nhatKy: NhatKyRepository = NhatKyRepository(),
+) {
     private val select = """SELECT m.MaMoc, m.MaHoSoThaiKy, m.Loai, m.TieuDe, m.NgayHen, m.GhiChu, m.TrangThai, m.VaiTroTao, m.DaBatNhac, n.HoTen
         FROM dbo.MocHen m JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = m.MaHoSoThaiKy JOIN dbo.NguoiDung n ON n.MaNguoiDung = h.MaBenhNhan"""
 
@@ -79,18 +83,28 @@ class MocHenRepository(private val thongBao: ThongBaoRepository = ThongBaoReposi
         }
     }
 
-    /** Đổi trạng thái: DONE (đã thực hiện) hoặc CANCELLED (hủy). Chỉ lịch còn "sắp tới". */
+    /**
+     * Đổi trạng thái lịch hẹn theo dõi: DONE (đã thực hiện) hoặc CANCELLED (hủy).
+     * Chỉ cập nhật cột trạng thái của MocHen; không thay đổi kết luận chuyên môn (BenhAn) hay chỉ số y tế (ChiSoThaiKy).
+     */
     suspend fun setStatus(actorId: String, role: Role, id: String, status: String): MocResult {
-        require(status == "DONE" || status == "CANCELLED")
+        FollowUpStatusPolicy.validateScope("MocHen")?.let { return MocResult.NotAllowed(it) }
+        if (status != "DONE" && status != "CANCELLED") return MocResult.NotAllowed("Trạng thái lịch hẹn không hợp lệ.")
         return DbHelper.transaction { tx ->
-            val n = tx.execute(
-                """UPDATE dbo.MocHen m SET TrangThai = ?, ThoiDiemHoanTat = CASE WHEN ? = 'DONE' THEN SYSUTCDATETIME() END
-                   FROM dbo.HoSoThaiKy h
-                   WHERE h.MaHoSoThaiKy = m.MaHoSoThaiKy AND m.MaMoc = ? AND m.TrangThai = 'PENDING' AND ${access(role)}""",
-                status, status, id, actorId
-            )
-            if (n == 0) MocResult.NotAllowed("Không thể cập nhật lịch hẹn này (đã xử lý hoặc không thuộc quyền của bạn).")
-            else MocResult.Done(tx.query("$select WHERE m.MaMoc = ?", id) { it.toMoc() }.first())
+            val current = tx.query(
+                """SELECT m.TrangThai FROM dbo.MocHen m JOIN dbo.HoSoThaiKy h ON h.MaHoSoThaiKy = m.MaHoSoThaiKy
+                   WHERE m.MaMoc = ? AND ${access(role)}""", id, actorId
+            ) { it.getString(1) }.firstOrNull()
+                ?: return@transaction MocResult.NotAllowed("Không thể cập nhật lịch hẹn này (không tồn tại hoặc không thuộc quyền của bạn).")
+            FollowUpStatusPolicy.validateMocTransition(current, status)?.let { return@transaction MocResult.NotAllowed(it) }
+            val n = if (status == "DONE") {
+                tx.execute("UPDATE dbo.MocHen SET TrangThai = 'DONE', ThoiDiemHoanTat = SYSUTCDATETIME() WHERE MaMoc = ? AND TrangThai = 'PENDING'", id)
+            } else {
+                tx.execute("UPDATE dbo.MocHen SET TrangThai = 'CANCELLED' WHERE MaMoc = ? AND TrangThai = 'PENDING'", id)
+            }
+            if (n == 0) return@transaction MocResult.NotAllowed("Không thể cập nhật lịch hẹn này (đã được xử lý trước đó).")
+            nhatKy.logIn(tx, actorId, "MocHen", id, "STATUS_CHANGE", oldData = mapOf("trang_thai" to current), newData = mapOf("trang_thai" to status))
+            MocResult.Done(tx.query("$select WHERE m.MaMoc = ?", id) { it.toMoc() }.first())
         }
     }
 

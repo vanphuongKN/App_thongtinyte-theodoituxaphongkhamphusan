@@ -62,12 +62,13 @@ class Bs10PlanFragment : PageFragment<List<CareTask>>() {
 
     private fun actions(t: CareTask) {
         if (!t.isOpen) { com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext()).setTitle(t.title).setMessage(t.guide).setPositiveButton(R.string.action_close, null).show(); return }
-        val labels = arrayOf(getString(R.string.bs10_act_edit), getString(R.string.bs10_act_confirm), getString(R.string.bs10_act_more))
+        val labels = arrayOf(getString(R.string.bs10_act_edit), getString(R.string.bs10_act_confirm), getString(R.string.bs10_act_more), getString(R.string.bs10_act_cancel))
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext()).setTitle(t.title + "\n" + t.guide.take(120)).setItems(labels) { _, i ->
             when (i) {
                 0 -> TaskSheet.newInstance(requireArguments().getString("profileId")!!, t).show(childFragmentManager, "task")
                 1 -> promptText(R.string.bs10_act_confirm, R.string.bs10_note_hint, R.string.bs10_confirm_ok) { n -> act { d -> CongViecRepository().confirm(d, t.id, n) } }
-                else -> promptText(R.string.bs10_act_more, R.string.bs10_more_hint, R.string.bs10_send) { n -> act { d -> CongViecRepository().requestMore(d, t.id, n) } }
+                2 -> promptText(R.string.bs10_act_more, R.string.bs10_more_hint, R.string.bs10_send) { n -> act { d -> CongViecRepository().requestMore(d, t.id, n) } }
+                else -> promptText(R.string.bs10_act_cancel, R.string.bs10_cancel_hint, R.string.bs10_cancel_ok) { r -> act { d -> CongViecRepository().cancel(d, t.id, r) } }
             }
         }.setNegativeButton(R.string.action_close, null).show()
     }

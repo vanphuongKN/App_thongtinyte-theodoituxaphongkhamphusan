@@ -84,9 +84,12 @@
     <string name="bs10_act_edit">Sửa việc</string>
     <string name="bs10_act_confirm">Xác nhận hoàn thành</string>
     <string name="bs10_act_more">Yêu cầu bổ sung căn cứ</string>
+    <string name="bs10_act_cancel">Hủy việc theo dõi</string>
     <string name="bs10_note_hint">Ghi chú xác nhận</string>
     <string name="bs10_confirm_ok">Xác nhận</string>
     <string name="bs10_more_hint">Cần bệnh nhân bổ sung gì?</string>
+    <string name="bs10_cancel_hint">Lý do hủy việc theo dõi</string>
+    <string name="bs10_cancel_ok">Hủy việc</string>
     <string name="bs10_send">Gửi</string>
     <string name="bs10_sheet_new">Giao việc mới</string>
     <string name="bs10_sheet_edit">Sửa việc theo dõi</string>
