@@ -28,6 +28,129 @@ data class MetricExtra(
     }
 }
 
+/** Kết quả kiểm tra trường bắt buộc và định dạng khi ghi nhận chỉ số theo dõi. */
+data class ValidatedMetricInput(
+    val ageDays: Int,
+    val weightG: Double?,
+    val fetalHeartRate: Int?,
+    val source: String,
+    val extra: MetricExtra,
+)
+
+data class MetricValidationResult(
+    val value: ValidatedMetricInput? = null,
+    val sourceError: String? = null,
+    val weightError: String? = null,
+    val bpError: String? = null,
+    val bannerError: String? = null,
+) {
+    val isValid: Boolean get() = value != null
+}
+
+/** Kiểm tra bắt buộc + định dạng số + khoảng hợp lý cho form ghi nhận theo dõi (không chạm vào kết luận y tế). */
+object TrackingMetricValidator {
+    private val DATE_REGEX = Regex("^\\d{2}/\\d{2}/\\d{4}$")
+
+    fun validate(
+        dateText: String,
+        weeksText: String,
+        daysText: String,
+        weightText: String,
+        hrText: String,
+        motherKgText: String,
+        sysText: String,
+        diaText: String,
+        fundalText: String,
+        bellyText: String,
+        glucoseText: String,
+        sourceText: String,
+    ): MetricValidationResult {
+        val date = dateText.trim()
+        if (date.isEmpty() || !DATE_REGEX.matches(date)) {
+            return MetricValidationResult(bannerError = "Ngày đo bắt buộc và phải đúng định dạng dd/MM/yyyy.")
+        }
+
+        val wRaw = weeksText.trim()
+        val dRaw = daysText.trim()
+        if (wRaw.isEmpty() && dRaw.isEmpty()) {
+            return MetricValidationResult(bannerError = "Nhập tuổi thai (tuần hoặc ngày).")
+        }
+        val weeks = if (wRaw.isEmpty()) 0 else wRaw.toIntOrNull()
+            ?: return MetricValidationResult(bannerError = "Tuổi thai (tuần) phải là số nguyên.")
+        val days = if (dRaw.isEmpty()) 0 else dRaw.toIntOrNull()
+            ?: return MetricValidationResult(bannerError = "Tuổi thai (ngày) phải là số nguyên.")
+        if (weeks !in 0..45) return MetricValidationResult(bannerError = "Tuổi thai (tuần) phải từ 0 đến 45.")
+        if (days !in 0..6) return MetricValidationResult(bannerError = "Số ngày lẻ của tuổi thai phải từ 0 đến 6.")
+        val ageDays = weeks * 7 + days
+
+        fun parseDec(raw: String, label: String): Pair<Double?, String?> {
+            val s = raw.trim().replace(',', '.')
+            if (s.isEmpty()) return null to null
+            val v = s.toDoubleOrNull() ?: return null to "$label sai định dạng số."
+            return v to null
+        }
+
+        fun parseIntField(raw: String, label: String): Pair<Int?, String?> {
+            val s = raw.trim()
+            if (s.isEmpty()) return null to null
+            val v = s.toIntOrNull() ?: return null to "$label phải là số nguyên."
+            return v to null
+        }
+
+        val (weight, wErr) = parseDec(weightText, "Cân nặng thai")
+        if (wErr != null) return MetricValidationResult(weightError = wErr)
+        if (weight != null && (weight <= 0.0 || weight > 7000.0)) {
+            return MetricValidationResult(weightError = "Cân nặng thai phải lớn hơn 0 và không quá 7000 g.")
+        }
+
+        val (hr, hrErr) = parseIntField(hrText, "Nhịp tim thai")
+        if (hrErr != null) return MetricValidationResult(bannerError = hrErr)
+        if (hr != null && hr !in 60..240) {
+            return MetricValidationResult(bannerError = "Nhịp tim thai phải từ 60 đến 240 lần/phút.")
+        }
+
+        val (motherKg, mErr) = parseDec(motherKgText, "Cân nặng mẹ")
+        if (mErr != null) return MetricValidationResult(bannerError = mErr)
+
+        val (sys, sysErr) = parseIntField(sysText, "Huyết áp tâm thu")
+        if (sysErr != null) return MetricValidationResult(bpError = sysErr)
+
+        val (dia, diaErr) = parseIntField(diaText, "Huyết áp tâm trương")
+        if (diaErr != null) return MetricValidationResult(bpError = diaErr)
+
+        val (fundal, fErr) = parseDec(fundalText, "Cao tử cung")
+        if (fErr != null) return MetricValidationResult(bannerError = fErr)
+
+        val (belly, bErr) = parseDec(bellyText, "Vòng bụng")
+        if (bErr != null) return MetricValidationResult(bannerError = bErr)
+
+        val (glucose, gErr) = parseDec(glucoseText, "Đường huyết")
+        if (gErr != null) return MetricValidationResult(bannerError = gErr)
+
+        val source = sourceText.trim()
+        val sourceErr = when {
+            source.isEmpty() -> "Nhập nguồn kết quả (ví dụ: siêu âm tại phòng khám)."
+            source.length > 500 -> "Nguồn kết quả không vượt quá 500 ký tự."
+            else -> null
+        }
+
+        val extra = MetricExtra(motherKg, sys, dia, fundal, belly, glucose)
+        val extraErr = extra.validate()
+        val noValueErr = if (weight == null && hr == null && !extra.any) "Nhập ít nhất một chỉ số theo dõi." else null
+
+        if (sourceErr != null || noValueErr != null || extraErr != null) {
+            return MetricValidationResult(
+                sourceError = sourceErr,
+                weightError = noValueErr,
+                bpError = if (extraErr?.contains("Huyết áp", ignoreCase = true) == true || extraErr?.contains("tâm trương", ignoreCase = true) == true) extraErr else null,
+                bannerError = if (extraErr != null && !extraErr.contains("Huyết áp", ignoreCase = true) && !extraErr.contains("tâm trương", ignoreCase = true)) extraErr else null,
+            )
+        }
+
+        return MetricValidationResult(value = ValidatedMetricInput(ageDays, weight, hr, source, extra))
+    }
+}
+
 sealed interface MetricResult {
     data class Saved(val metric: Metric) : MetricResult
     data class NotAllowed(val message: String) : MetricResult
@@ -77,10 +200,11 @@ class ChiSoRepository(private val nhatKy: NhatKyRepository = NhatKyRepository())
     ): MetricResult {
         if (weightG == null && fetalHeartRate == null && !extra.any) return MetricResult.NotAllowed("Nhập ít nhất một chỉ số (cân nặng thai, nhịp tim thai, cân nặng mẹ, huyết áp, cao tử cung, vòng bụng hoặc đường huyết).")
         extra.validate()?.let { return MetricResult.NotAllowed(it) }
-        if (weightG != null && weightG <= 0) return MetricResult.NotAllowed("Cân nặng phải lớn hơn 0.")
-        if (fetalHeartRate != null && fetalHeartRate <= 0) return MetricResult.NotAllowed("Nhịp tim phải lớn hơn 0.")
-        if (ageDays < 0) return MetricResult.NotAllowed("Tuổi thai không hợp lệ.")
+        if (weightG != null && (weightG <= 0 || weightG > 7000)) return MetricResult.NotAllowed("Cân nặng thai phải từ 1 đến 7000 g.")
+        if (fetalHeartRate != null && fetalHeartRate !in 60..240) return MetricResult.NotAllowed("Nhịp tim thai phải từ 60 đến 240 lần/phút.")
+        if (ageDays !in 0..321) return MetricResult.NotAllowed("Tuổi thai không hợp lệ (tối đa 45 tuần 6 ngày).")
         if (source.isBlank()) return MetricResult.NotAllowed("Nhập nguồn kết quả (ví dụ: siêu âm tại phòng khám).")
+        if (source.trim().length > 500) return MetricResult.NotAllowed("Nguồn kết quả không vượt quá 500 ký tự.")
         return DbHelper.transaction { tx ->
             val ctx = tx.query(
                 """SELECT l.TrangThai, l.MaHoSoThaiKy, (SELECT TOP 1 b.MaBenhAn FROM dbo.BenhAn b WHERE b.MaLichKham = l.MaLichKham AND b.TrangThai <> 'VOID' ORDER BY b.SoPhienBan DESC)

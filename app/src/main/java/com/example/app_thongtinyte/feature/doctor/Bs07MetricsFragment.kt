@@ -291,23 +291,36 @@ class AddMetricSheet : com.example.app_thongtinyte.core.ui.AnTamSheet() {
     }
 
     private fun save() {
-        val weight = b.etWeight.text?.toString()?.toDoubleOrNull()
-        val hr = b.etHr.text?.toString()?.toIntOrNull()
-        val source = b.etSource.text?.toString().orEmpty().trim()
-        val age = (b.etWeeks.text?.toString()?.toIntOrNull() ?: 0) * 7 + (b.etDays.text?.toString()?.toIntOrNull() ?: 0)
-        fun dbl(t: android.widget.TextView) = t.text?.toString()?.trim()?.replace(',', '.')?.toDoubleOrNull()
-        val extra = com.example.app_thongtinyte.data.repository.MetricExtra(
-            motherKg = dbl(b.etMother), systolic = b.etSys.text?.toString()?.toIntOrNull(), diastolic = b.etDia.text?.toString()?.toIntOrNull(),
-            fundalCm = dbl(b.etFundal), bellyCm = dbl(b.etBelly), glucose = dbl(b.etGlucose),
+        b.banner.hide()
+        b.tilSource.error = null
+        b.tilWeight.error = null
+        b.tilBp.error = null
+
+        val check = com.example.app_thongtinyte.data.repository.TrackingMetricValidator.validate(
+            dateText = b.etDate.text?.toString().orEmpty(),
+            weeksText = b.etWeeks.text?.toString().orEmpty(),
+            daysText = b.etDays.text?.toString().orEmpty(),
+            weightText = b.etWeight.text?.toString().orEmpty(),
+            hrText = b.etHr.text?.toString().orEmpty(),
+            motherKgText = b.etMother.text?.toString().orEmpty(),
+            sysText = b.etSys.text?.toString().orEmpty(),
+            diaText = b.etDia.text?.toString().orEmpty(),
+            fundalText = b.etFundal.text?.toString().orEmpty(),
+            bellyText = b.etBelly.text?.toString().orEmpty(),
+            glucoseText = b.etGlucose.text?.toString().orEmpty(),
+            sourceText = b.etSource.text?.toString().orEmpty(),
         )
-        b.tilSource.error = if (source.isEmpty()) getString(R.string.metric_err_source) else null
-        b.tilWeight.error = if (weight == null && hr == null && !extra.any) getString(R.string.metric_err_value) else null
-        b.tilBp.error = extra.validate()
-        if (b.tilSource.error != null || b.tilWeight.error != null || b.tilBp.error != null) return
+
+        b.tilSource.error = check.sourceError
+        b.tilWeight.error = check.weightError
+        b.tilBp.error = check.bpError
+        check.bannerError?.let { b.banner.show(FeedbackBanner.Type.ERROR, getString(R.string.state_error_title), it) }
+        val valid = check.value ?: return
+
         b.btnSave.isEnabled = false
         // giờ đo = giữa trưa giờ VN của ngày đã chọn (tránh lệch múi giờ)
         val measured = day * 86_400_000L - 7 * 3_600_000L + 12 * 3_600_000L
-        vm.addMetric(measured, age, weight, hr, source, extra) { err ->
+        vm.addMetric(measured, valid.ageDays, valid.weightG, valid.fetalHeartRate, valid.source, valid.extra) { err ->
             if (err == null) dismissAllowingStateLoss()
             else { b.banner.show(FeedbackBanner.Type.ERROR, getString(R.string.state_error_title), err); b.btnSave.isEnabled = true }
         }
